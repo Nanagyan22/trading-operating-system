@@ -53,9 +53,13 @@ final class NotificationService
         }
 
         return NotificationSetting::where('user_id', $userId) // DATA ISOLATION
-            ->orderByRaw(
-                "FIELD(alert_type, 'trade_completed', 'goal_reached', 'isre_alert', 'system_error')"
-            )
+            ->orderByRaw("CASE alert_type
+                    WHEN 'trade_completed' THEN 1
+                    WHEN 'goal_reached' THEN 2
+                    WHEN 'isre_alert' THEN 3
+                    WHEN 'system_error' THEN 4
+                    ELSE 5
+                END")
             ->get();
     }
 

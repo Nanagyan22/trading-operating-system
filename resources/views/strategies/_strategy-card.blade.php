@@ -22,7 +22,7 @@
     $iconColorClass = match($strategy['source_type'] ?? '') {
         'telegram'  => 'text-[#0ea5e9]',
         'simulator' => 'text-[#10b981]',
-        default     => 'text-[#0284c7]',
+        default     => 'text-slate-400',
     };
 
     $durationLabels = collect($strategy['supported_durations'] ?? [])
@@ -73,10 +73,10 @@
                         <span class="relative inline-flex rounded-full h-2 w-2 bg-[#374151]"></span>
                     @endif
                 </span>
-                <span class="text-xs font-bold text-[#0284c7]">
+                <span class="text-xs font-semibold text-slate-400">
                     {{ $strategy['is_active'] ? 'Live & Monitored' : 'Engine on Standby' }}
                     @if($strategy['requires_configuration'])
-                        <span class="text-amber-500">— Setup Required</span>
+                        <span class="text-amber-400 font-bold">— Setup Required</span>
                     @endif
                 </span>
             </div>
@@ -84,13 +84,13 @@
 
         {{-- Author --}}
         <div class="mt-3">
-            <span class="inline-flex items-center gap-1.5 rounded-md bg-[#111827]/50 px-2 py-1 text-[10px] font-bold tracking-wide text-[#0284c7] ring-1 ring-inset ring-[#374151]/50 shadow-inner">
-                Provider: <span class="text-[#0ea5e9]">{{ $strategy['author'] }}</span>
+            <span class="inline-flex items-center gap-1.5 rounded-md bg-[#111827]/50 px-2.5 py-1 text-[11px] font-medium tracking-wide text-slate-400 ring-1 ring-inset ring-[#374151]/50 shadow-inner">
+                Provider: <span class="text-white font-bold">{{ $strategy['author'] }}</span>
             </span>
         </div>
 
         {{-- Description --}}
-        <p class="mt-4 text-xs text-[#0284c7]/80 font-medium leading-relaxed line-clamp-3">
+        <p class="mt-4 text-xs text-slate-400 font-normal leading-relaxed line-clamp-3">
             {{ $strategy['description'] }}
         </p>
     </div>
@@ -101,13 +101,13 @@
     {{-- Stats Grid --}}
     <div class="grid grid-cols-2 gap-0 px-6 py-4 bg-[#111827]/20">
         <div class="pr-4 border-r border-[#374151]/60">
-            <p class="text-[10px] font-bold text-[#0284c7] uppercase tracking-widest">Est. Win Rate</p>
+            <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Est. Win Rate</p>
             <p class="mt-1 text-sm font-extrabold text-[#10b981] drop-shadow-[0_0_5px_rgba(16,185,129,0.2)]">
                 {{ $strategy['win_rate_estimate'] ?? 'N/A' }}
             </p>
         </div>
         <div class="pl-4">
-            <p class="text-[10px] font-bold text-[#0284c7] uppercase tracking-widest">Signal Freq.</p>
+            <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Signal Freq.</p>
             <p class="mt-1 text-sm font-extrabold text-white">
                 {{ $strategy['signal_frequency'] ?? 'N/A' }}
             </p>
@@ -117,7 +117,7 @@
     {{-- Supported Assets --}}
     @if(!empty($strategy['supported_assets']))
     <div class="px-6 pb-4 pt-1 bg-[#111827]/20">
-        <p class="mb-2 text-[10px] font-bold uppercase tracking-wider text-[#0284c7]">Supported Markets</p>
+        <p class="mb-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">Supported Markets</p>
         <div class="flex flex-wrap gap-1.5">
             @foreach($strategy['supported_assets'] as $asset)
                 <span class="inline-flex items-center rounded-md bg-[#111827] px-2 py-0.5 text-[11px] font-bold text-[#0ea5e9] ring-1 ring-inset ring-[#374151]/60 shadow-inner">
@@ -137,7 +137,7 @@
 
             {{-- Config status chip --}}
             @if($strategy['requires_configuration'])
-                <span class="inline-flex items-center gap-1.5 text-xs font-bold text-amber-500 bg-amber-500/10 px-2.5 py-1.5 rounded-lg ring-1 ring-amber-500/20">
+                <span class="inline-flex items-center gap-1.5 text-xs font-bold text-amber-400 bg-amber-500/10 px-2.5 py-1.5 rounded-lg ring-1 ring-amber-500/20">
                     <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
                     </svg>

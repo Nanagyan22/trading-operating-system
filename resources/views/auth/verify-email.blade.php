@@ -13,11 +13,11 @@
         <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
     </div>
 
-    <!-- Header writeup using #0284c7 -->
-    <h2 class="text-2xl font-bold text-[#0284c7] tracking-tight mb-2">Check your email</h2>
+    <!-- Header uses White for strong contrast -->
+    <h2 class="text-2xl font-bold text-white tracking-tight mb-2">Check your email</h2>
 
-    <!-- Description writeup using #0284c7 -->
-    <p class="text-sm text-[#0284c7] font-medium mb-6 leading-relaxed">
+    <!-- Description uses Slate-400 for comfortable reading -->
+    <p class="text-sm text-slate-400 font-medium mb-6 leading-relaxed">
         Thanks for signing up! Before getting started, could you verify your email address by clicking on the link we just emailed to you?
     </p>
 
@@ -44,6 +44,7 @@
     <!-- Logout Form -->
     <form action="{{ route('logout') }}" method="POST" class="mt-6 border-t border-[#374151]/60 pt-6">
         @csrf
+        <!-- Link uses Primary #0ea5e9 -->
         <button type="submit" class="font-bold text-sm text-[#0ea5e9] hover:text-[#0284c7] hover:underline transition-colors">
             Log Out
         </button>

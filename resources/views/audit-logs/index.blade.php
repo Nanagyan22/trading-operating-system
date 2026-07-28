@@ -12,12 +12,12 @@
     ═══════════════════════════════════════════ --}}
     <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-2">
       <div>
-        <!-- Header Text #0284c7 -->
-        <h1 class="text-2xl font-bold tracking-tight text-[#0284c7]">
+        <!-- Clean White Header -->
+        <h1 class="text-2xl font-bold tracking-tight text-white">
           Security Audit Log
         </h1>
-        <!-- Desc Text #0284c7 -->
-        <p class="mt-1 text-sm font-medium text-[#0284c7]/80">
+        <!-- Readable Slate Description -->
+        <p class="mt-1 text-sm font-medium text-slate-400">
           A transparent, tamper-evident history of all security events on your account.
         </p>
       </div>
@@ -68,7 +68,7 @@
       {{-- Total Events --}}
       <div class="rounded-xl border border-[#374151]/60 bg-[#1f2937]/40 backdrop-blur-md p-5 shadow-lg relative overflow-hidden">
         <div class="absolute top-0 left-0 w-full h-1 bg-[#0ea5e9]"></div>
-        <p class="text-xs font-bold uppercase tracking-widest text-[#0284c7]">Total Events</p>
+        <p class="text-xs font-bold uppercase tracking-widest text-slate-400">Total Events</p>
         <p class="mt-2 text-3xl font-extrabold text-[#0ea5e9] drop-shadow-[0_0_8px_rgba(14,165,233,0.3)]">{{ number_format($totalCount) }}</p>
       </div>
 
@@ -89,7 +89,7 @@
       {{-- Logouts --}}
       <div class="rounded-xl border border-[#374151]/60 bg-[#111827]/60 backdrop-blur-md p-5 shadow-lg relative overflow-hidden">
         <div class="absolute top-0 left-0 w-full h-1 bg-[#374151]"></div>
-        <p class="text-xs font-bold uppercase tracking-widest text-[#0284c7]">Logouts</p>
+        <p class="text-xs font-bold uppercase tracking-widest text-slate-400">Logouts</p>
         <p class="mt-2 text-3xl font-extrabold text-white">{{ number_format($logoutCount) }}</p>
       </div>
 
@@ -99,18 +99,18 @@
          FILTER BAR
     ═══════════════════════════════════════════ --}}
     <div class="flex flex-wrap items-center gap-2 mt-2">
-      <span class="text-xs font-bold uppercase tracking-wider text-[#0284c7] mr-1">Filter:</span>
+      <span class="text-xs font-bold uppercase tracking-wider text-slate-400 mr-1">Filter:</span>
 
       <a href="{{ route('audit-logs.index') }}"
          class="rounded-xl px-4 py-1.5 text-xs font-bold transition-all duration-200 shadow-sm
-                {{ !$action ? 'bg-[#0ea5e9] text-white shadow-[0_0_10px_rgba(14,165,233,0.3)]' : 'bg-[#1f2937]/40 border border-[#374151]/60 text-[#0284c7] hover:border-[#0ea5e9]/50 hover:text-[#0ea5e9]' }}">
+                {{ !$action ? 'bg-[#0ea5e9] text-white shadow-[0_0_10px_rgba(14,165,233,0.3)]' : 'bg-[#1f2937]/40 border border-[#374151]/60 text-slate-400 hover:border-[#0ea5e9]/50 hover:text-white' }}">
         All Events
       </a>
 
       @foreach ($availableActions as $act)
         <a href="{{ route('audit-logs.index', ['action' => $act]) }}"
            class="rounded-xl px-4 py-1.5 text-xs font-bold transition-all duration-200 shadow-sm
-                  {{ $action === $act ? 'bg-[#0ea5e9] text-white shadow-[0_0_10px_rgba(14,165,233,0.3)]' : 'bg-[#1f2937]/40 border border-[#374151]/60 text-[#0284c7] hover:border-[#0ea5e9]/50 hover:text-[#0ea5e9]' }}">
+                  {{ $action === $act ? 'bg-[#0ea5e9] text-white shadow-[0_0_10px_rgba(14,165,233,0.3)]' : 'bg-[#1f2937]/40 border border-[#374151]/60 text-slate-400 hover:border-[#0ea5e9]/50 hover:text-white' }}">
           {{ ucwords(str_replace('_', ' ', $act)) }}
         </a>
       @endforeach
@@ -133,8 +133,8 @@
             </svg>
           </div>
           <div>
-            <h2 class="text-sm font-bold text-[#0284c7]">Event History</h2>
-            <p class="text-xs font-semibold text-[#0284c7]/80">
+            <h2 class="text-sm font-bold text-white">Event History</h2>
+            <p class="text-xs font-semibold text-slate-400">
               Showing <span class="text-white">{{ $logs->firstItem() ?? 0 }}–{{ $logs->lastItem() ?? 0 }}</span>
               of <span class="text-white">{{ number_format($logs->total()) }}</span> records
             </p>
@@ -146,7 +146,7 @@
           @if($action)
             <input type="hidden" name="action" value="{{ $action }}">
           @endif
-          <label for="per_page" class="text-xs font-bold text-[#0284c7]">Rows:</label>
+          <label for="per_page" class="text-xs font-bold text-slate-400">Rows:</label>
           <select id="per_page" name="per_page" onchange="this.form.submit()"
                   class="rounded-lg border border-[#374151]/60 bg-[#111827] px-3 py-1.5 text-xs font-bold text-white
                          focus:border-[#0ea5e9] focus:outline-none focus:ring-1 focus:ring-[#0ea5e9] transition-colors">
@@ -163,12 +163,12 @@
       @if ($logs->isEmpty())
         <div class="flex flex-col items-center justify-center py-20 text-center">
           <div class="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-[#111827]/60 border border-[#374151]/60">
-            <svg class="h-8 w-8 text-[#0284c7]" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+            <svg class="h-8 w-8 text-slate-500" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/>
             </svg>
           </div>
-          <p class="text-sm font-bold text-[#0ea5e9]">No audit events found.</p>
-          <p class="mt-1 text-xs font-semibold text-[#0284c7]">
+          <p class="text-sm font-bold text-white">No audit events found.</p>
+          <p class="mt-1 text-xs font-semibold text-slate-400">
             {{ $action ? 'Try clearing the filter or selecting a different action.' : 'Security events will appear here as you use the platform.' }}
           </p>
         </div>
@@ -177,11 +177,11 @@
           <table class="w-full text-left text-sm">
             <thead>
               <tr class="border-b border-[#374151]/60 bg-[#111827]/40">
-                <th class="px-6 py-4 text-xs font-extrabold uppercase tracking-wider text-[#0284c7]">Date / Time</th>
-                <th class="px-6 py-4 text-xs font-extrabold uppercase tracking-wider text-[#0284c7]">Event</th>
-                <th class="px-6 py-4 text-xs font-extrabold uppercase tracking-wider text-[#0284c7]">IP Address</th>
-                <th class="px-6 py-4 text-xs font-extrabold uppercase tracking-wider text-[#0284c7]">Browser / Client</th>
-                <th class="px-6 py-4 text-xs font-extrabold uppercase tracking-wider text-[#0284c7]">Metadata</th>
+                <th class="px-6 py-4 text-xs font-extrabold uppercase tracking-wider text-slate-400">Date / Time</th>
+                <th class="px-6 py-4 text-xs font-extrabold uppercase tracking-wider text-slate-400">Event</th>
+                <th class="px-6 py-4 text-xs font-extrabold uppercase tracking-wider text-slate-400">IP Address</th>
+                <th class="px-6 py-4 text-xs font-extrabold uppercase tracking-wider text-slate-400">Browser / Client</th>
+                <th class="px-6 py-4 text-xs font-extrabold uppercase tracking-wider text-slate-400">Metadata</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-[#374151]/40">
@@ -197,7 +197,7 @@
                       <span class="font-mono text-xs font-bold text-[#0ea5e9]">
                         {{ $log->created_at->utc()->format('H:i:s') }} UTC
                       </span>
-                      <span class="text-xs font-semibold text-[#0284c7]/80" title="{{ $log->created_at->utc()->toDateTimeString() }}">
+                      <span class="text-xs font-semibold text-slate-400" title="{{ $log->created_at->utc()->toDateTimeString() }}">
                         {{ $log->created_at->diffForHumans() }}
                       </span>
                     </div>
@@ -220,13 +220,13 @@
                   <td class="px-6 py-4">
                     @if ($log->ip_address)
                       <span class="inline-flex items-center gap-1.5 rounded-lg border border-[#374151]/60 bg-[#111827] px-2.5 py-1.5 font-mono text-xs font-bold text-[#0ea5e9] shadow-inner">
-                        <svg class="h-3.5 w-3.5 text-[#0284c7]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <svg class="h-3.5 w-3.5 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                           <path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9.004 9.004 0 008.716-6.747M12 21a9.004 9.004 0 01-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m0 0a8.997 8.997 0 017.843 4.582M12 3a8.997 8.997 0 00-7.843 4.582m15.686 0A11.953 11.953 0 0112 10.5c-2.998 0-5.74-1.1-7.843-2.918m15.686 0A8.959 8.959 0 0121 12c0 .778-.099 1.533-.284 2.253m0 0A17.919 17.919 0 0112 16.5c-3.162 0-6.133-.815-8.716-2.247m0 0A9.015 9.015 0 013 12c0-1.605.42-3.113 1.157-4.418"/>
                         </svg>
                         {{ $log->ip_address }}
                       </span>
                     @else
-                      <span class="text-xs font-bold text-[#0284c7]">—</span>
+                      <span class="text-xs font-bold text-slate-500">—</span>
                     @endif
                   </td>
 
@@ -260,12 +260,12 @@
                       <div class="flex flex-col gap-0.5" title="{{ $ua }}">
                         <span class="text-xs font-bold text-white">{{ $browser }}</span>
                         <span class="text-xs font-bold text-[#0ea5e9]">{{ $os }}</span>
-                        <span class="max-w-[180px] truncate text-xs font-medium text-[#0284c7]/80" title="{{ $ua }}">
+                        <span class="max-w-[180px] truncate text-xs font-medium text-slate-400" title="{{ $ua }}">
                           {{ Str::limit($ua, 50) }}
                         </span>
                       </div>
                     @else
-                      <span class="text-xs font-bold text-[#0284c7]">—</span>
+                      <span class="text-xs font-bold text-slate-500">—</span>
                     @endif
                   </td>
 
@@ -275,7 +275,7 @@
                       <div x-data="{ open: false }" class="relative">
                         <button @click="open = !open"
                                 class="inline-flex items-center gap-1.5 rounded-lg border border-[#374151]/60 bg-[#111827]
-                                       px-3 py-1.5 text-xs font-bold text-[#0284c7] transition-all duration-200 hover:border-[#0ea5e9]/50
+                                       px-3 py-1.5 text-xs font-bold text-slate-400 transition-all duration-200 hover:border-[#0ea5e9]/50
                                        hover:text-[#0ea5e9] shadow-inner">
                           <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M17.25 6.75L22.5 12l-5.25 5.25m-10.5 0L1.5 12l5.25-5.25m7.5-3l-4.5 16.5"/>
@@ -289,7 +289,7 @@
                                     p-4 shadow-[0_10px_40px_rgba(0,0,0,0.5)]">
                           <div class="mb-3 flex items-center justify-between border-b border-[#374151]/60 pb-2">
                             <span class="text-xs font-bold text-white">Payload Metadata</span>
-                            <button @click="open = false" class="text-[#0284c7] hover:text-[#0ea5e9] transition-colors">
+                            <button @click="open = false" class="text-slate-400 hover:text-white transition-colors">
                               <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
                               </svg>
@@ -300,7 +300,7 @@
                         </div>
                       </div>
                     @else
-                      <span class="text-xs font-bold text-[#0284c7]">—</span>
+                      <span class="text-xs font-bold text-slate-500">—</span>
                     @endif
                   </td>
 
@@ -329,7 +329,7 @@
           <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z"/>
         </svg>
       </div>
-      <p class="text-xs font-medium leading-relaxed text-[#0284c7] mt-1.5">
+      <p class="text-xs font-medium leading-relaxed text-slate-400 mt-1.5">
         These records are read-only and cannot be modified. All events are recorded automatically by the platform's
         security system. If you notice any suspicious activity, change your password and contact support immediately.
         Audit logs are retained for <strong class="text-[#0ea5e9] font-bold">90 days</strong>.

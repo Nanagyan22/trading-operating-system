@@ -148,10 +148,29 @@ final class AnalyticsRepository
      */
     public function profitByDayOfWeek(?int $tradingAccountId = null): BaseCollection
     {
+        $driver = DB::connection()->getDriverName();
+
+        if ($driver === 'sqlite') {
+            $dayNumber = "CAST(strftime('%w', closed_at) AS INTEGER) + 1";
+
+            $dayName = "CASE strftime('%w', closed_at)
+                WHEN '0' THEN 'Sunday'
+                WHEN '1' THEN 'Monday'
+                WHEN '2' THEN 'Tuesday'
+                WHEN '3' THEN 'Wednesday'
+                WHEN '4' THEN 'Thursday'
+                WHEN '5' THEN 'Friday'
+                WHEN '6' THEN 'Saturday'
+            END";
+        } else {
+            $dayNumber = 'DAYOFWEEK(closed_at)';
+            $dayName = 'DAYNAME(closed_at)';
+        }
+
         return DB::table('trades')
             ->select([
-                DB::raw('DAYOFWEEK(closed_at) as dow_number'),  // 1=Sun, 7=Sat (MySQL)
-                DB::raw('DAYNAME(closed_at) as day_name'),
+                DB::raw($dayNumber . ' as dow_number'),
+                DB::raw($dayName . ' as day_name'),
                 DB::raw('COALESCE(SUM(profit_loss), 0) as total_pnl'),
                 DB::raw('COUNT(*) as total_trades'),
                 DB::raw("SUM(CASE WHEN status = 'won' THEN 1 ELSE 0 END) as wins"),
@@ -163,7 +182,7 @@ final class AnalyticsRepository
                 $tradingAccountId !== null,
                 fn ($q) => $q->where('trading_account_id', $tradingAccountId)
             )
-            ->groupBy(DB::raw('DAYOFWEEK(closed_at)'), DB::raw('DAYNAME(closed_at)'))
+            ->groupBy(DB::raw($dayNumber), DB::raw($dayName))
             ->orderBy('dow_number')
             ->get();
     }

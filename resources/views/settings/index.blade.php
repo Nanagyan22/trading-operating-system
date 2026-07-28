@@ -16,7 +16,7 @@
             @click="activeTab = 'preferences'"
             :class="activeTab === 'preferences'
                 ? 'bg-[#0ea5e9] text-white shadow-md'
-                : 'text-[#0284c7] hover:text-[#0ea5e9] hover:bg-[#111827]/40'"
+                : 'text-slate-400 hover:text-[#0ea5e9] hover:bg-[#111827]/40'"
             class="px-4 py-2 rounded-lg text-sm font-bold transition-all duration-200"
         >
             Preferences
@@ -26,7 +26,7 @@
             @click="activeTab = 'notifications'"
             :class="activeTab === 'notifications'
                 ? 'bg-[#0ea5e9] text-white shadow-md'
-                : 'text-[#0284c7] hover:text-[#0ea5e9] hover:bg-[#111827]/40'"
+                : 'text-slate-400 hover:text-[#0ea5e9] hover:bg-[#111827]/40'"
             class="px-4 py-2 rounded-lg text-sm font-bold transition-all duration-200"
         >
             Notifications
@@ -53,14 +53,14 @@
                     <div class="absolute top-0 left-0 w-full h-1 bg-[#0ea5e9]"></div>
 
                     <div class="border-b border-[#374151]/60 px-6 py-4 bg-[#111827]/20">
-                        <h3 class="font-bold text-[#0284c7] text-lg">Currency & Display</h3>
+                        <h3 class="font-bold text-white text-lg">Currency & Display</h3>
                     </div>
 
                     <div class="p-6 space-y-6">
 
                         {{-- Currency Selector with Live Preview --}}
                         <div>
-                            <label for="currency" class="block text-sm font-bold text-[#0284c7] mb-1.5">Display Currency</label>
+                            <label for="currency" class="block text-sm font-bold text-slate-300 mb-1.5">Display Currency</label>
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 <select id="currency" name="currency" x-model="selectedCurrency"
                                     class="w-full bg-[#111827] border border-[#374151]/60 rounded-xl py-3 px-4 text-white focus:ring-2 focus:ring-[#0ea5e9]/50 focus:border-[#0ea5e9] transition-all duration-200 @error('currency') border-red-500 @enderror">
@@ -76,7 +76,7 @@
                                 <div class="flex items-center gap-4 px-4 py-3 bg-[#111827]/60 border border-[#374151]/60 rounded-xl shadow-inner">
                                     <div class="text-2xl font-mono font-bold text-[#0ea5e9]" x-text="currencySymbol"></div>
                                     <div>
-                                        <p class="text-xs font-semibold text-[#0284c7]/80">Preview</p>
+                                        <p class="text-xs font-semibold text-slate-400">Preview</p>
                                         <p class="text-sm font-mono font-bold text-white mt-0.5">
                                             <span x-text="currencySymbol"></span>1,250.00
                                         </p>
@@ -84,12 +84,12 @@
                                 </div>
                             </div>
                             @error('currency') <p class="text-xs text-red-400 font-semibold mt-1">{{ $message }}</p> @enderror
-                            <p class="text-xs text-[#0284c7]/80 mt-1.5 font-medium">This currency is used for all balance and profit displays.</p>
+                            <p class="text-xs text-slate-400 mt-1.5 font-medium">This currency is used for all balance and profit displays.</p>
                         </div>
 
                         {{-- Number Format --}}
                         <div>
-                            <label class="block text-sm font-bold text-[#0284c7] mb-1.5">Number Format</label>
+                            <label class="block text-sm font-bold text-slate-300 mb-1.5">Number Format</label>
                             <div class="grid grid-cols-2 gap-4">
                                 <label class="relative flex items-center gap-3 p-4 rounded-xl border cursor-pointer transition-colors
                                     {{ old('number_format', $setting?->number_format ?? 'comma') === 'comma'
@@ -98,7 +98,7 @@
                                     <input type="radio" name="number_format" value="comma" class="sr-only" {{ old('number_format', $setting?->number_format ?? 'comma') === 'comma' ? 'checked' : '' }}>
                                     <div>
                                         <p class="text-sm font-bold text-white">1,000.00</p>
-                                        <p class="text-xs font-medium text-[#0284c7] mt-0.5">Comma separator</p>
+                                        <p class="text-xs font-medium text-slate-400 mt-0.5">Comma separator</p>
                                     </div>
                                 </label>
                                 <label class="relative flex items-center gap-3 p-4 rounded-xl border cursor-pointer transition-colors
@@ -108,7 +108,7 @@
                                     <input type="radio" name="number_format" value="dot" class="sr-only" {{ old('number_format', $setting?->number_format ?? 'comma') === 'dot' ? 'checked' : '' }}>
                                     <div>
                                         <p class="text-sm font-bold text-white">1.000,00</p>
-                                        <p class="text-xs font-medium text-[#0284c7] mt-0.5">Dot separator</p>
+                                        <p class="text-xs font-medium text-slate-400 mt-0.5">Dot separator</p>
                                     </div>
                                 </label>
                             </div>
@@ -123,14 +123,14 @@
                     <div class="absolute top-0 left-0 w-full h-1 bg-[#0ea5e9]"></div>
 
                     <div class="border-b border-[#374151]/60 px-6 py-4 bg-[#111827]/20">
-                        <h3 class="font-bold text-[#0284c7] text-lg">Date & Time</h3>
+                        <h3 class="font-bold text-white text-lg">Date & Time</h3>
                     </div>
 
                     <div class="p-6 space-y-6">
 
                         {{-- Date Format --}}
                         <div>
-                            <label for="date_format" class="block text-sm font-bold text-[#0284c7] mb-1.5">Date Format</label>
+                            <label for="date_format" class="block text-sm font-bold text-slate-300 mb-1.5">Date Format</label>
                             <select id="date_format" name="date_format"
                                 class="w-full bg-[#111827] border border-[#374151]/60 rounded-xl py-3 px-4 text-white focus:ring-2 focus:ring-[#0ea5e9]/50 focus:border-[#0ea5e9] transition-all duration-200 @error('date_format') border-red-500 @enderror">
                                 @foreach($dateFormats ?? ['Y-m-d' => 'YYYY-MM-DD'] as $format => $label)
@@ -144,7 +144,7 @@
 
                         {{-- Time Format --}}
                         <div>
-                            <label for="time_format" class="block text-sm font-bold text-[#0284c7] mb-1.5">Time Format</label>
+                            <label for="time_format" class="block text-sm font-bold text-slate-300 mb-1.5">Time Format</label>
                             <select id="time_format" name="time_format"
                                 class="w-full bg-[#111827] border border-[#374151]/60 rounded-xl py-3 px-4 text-white focus:ring-2 focus:ring-[#0ea5e9]/50 focus:border-[#0ea5e9] transition-all duration-200 @error('time_format') border-red-500 @enderror">
                                 @foreach($timeFormats ?? ['H:i' => '24-hour (14:30)'] as $format => $label)
@@ -154,7 +154,7 @@
                                 @endforeach
                             </select>
                             @error('time_format') <p class="text-xs text-red-400 font-semibold mt-1">{{ $message }}</p> @enderror
-                            <p class="text-xs text-[#0284c7]/80 mt-1.5 font-medium">
+                            <p class="text-xs text-slate-400 mt-1.5 font-medium">
                                 Your current timezone is
                                 <strong class="text-[#0ea5e9]">{{ auth()->user()->profile?->timezone ?? 'UTC' }}</strong>.
                                 Change it in your
@@ -181,7 +181,7 @@
                     <div class="absolute top-0 left-0 w-full h-1 bg-[#0ea5e9]"></div>
 
                     <div class="border-b border-[#374151]/60 px-6 py-4 bg-[#111827]/20">
-                        <h3 class="font-bold text-[#0284c7] text-lg">Notification Channels</h3>
+                        <h3 class="font-bold text-white text-lg">Notification Channels</h3>
                     </div>
 
                     <div class="p-6">
@@ -189,8 +189,8 @@
                         {{-- Email Notifications --}}
                         <div class="flex items-center justify-between py-4 border-b border-[#374151]/60">
                             <div>
-                                <p class="text-sm font-bold text-[#0284c7]">Email Notifications</p>
-                                <p class="text-xs font-medium text-[#0284c7]/80 mt-0.5">Receive notifications to <span class="text-[#0ea5e9] font-bold">{{ auth()->user()->email }}</span></p>
+                                <p class="text-sm font-bold text-slate-300">Email Notifications</p>
+                                <p class="text-xs font-medium text-slate-400 mt-0.5">Receive notifications to <span class="text-[#0ea5e9] font-bold">{{ auth()->user()->email }}</span></p>
                             </div>
                             <label class="relative inline-flex items-center cursor-pointer">
                                 <input type="checkbox" name="email_notifications" value="1" class="sr-only peer" {{ old('email_notifications', $setting?->email_notifications ?? true) ? 'checked' : '' }}>
@@ -201,8 +201,8 @@
                         {{-- SMS Notifications --}}
                         <div class="flex items-center justify-between py-4">
                             <div>
-                                <p class="text-sm font-bold text-[#0284c7]">SMS Notifications</p>
-                                <p class="text-xs font-medium text-[#0284c7]/80 mt-0.5">
+                                <p class="text-sm font-bold text-slate-300">SMS Notifications</p>
+                                <p class="text-xs font-medium text-slate-400 mt-0.5">
                                     @if(auth()->user()->profile?->phone)
                                         Send SMS to <span class="text-[#0ea5e9] font-bold">{{ auth()->user()->profile->phone }}</span>
                                     @else
@@ -224,7 +224,7 @@
                     <div class="absolute top-0 left-0 w-full h-1 bg-[#0ea5e9]"></div>
 
                     <div class="border-b border-[#374151]/60 px-6 py-4 bg-[#111827]/20">
-                        <h3 class="font-bold text-[#0284c7] text-lg">Event Notifications</h3>
+                        <h3 class="font-bold text-white text-lg">Event Notifications</h3>
                     </div>
 
                     <div class="p-6">
@@ -240,8 +240,8 @@
                         @foreach($notificationItems as $item)
                         <div class="flex items-center justify-between py-4 {{ !$loop->last ? 'border-b border-[#374151]/60' : '' }}">
                             <div>
-                                <p class="text-sm font-bold text-[#0284c7]">{{ $item['label'] }}</p>
-                                <p class="text-xs font-medium text-[#0284c7]/80 mt-0.5">{{ $item['desc'] }}</p>
+                                <p class="text-sm font-bold text-slate-300">{{ $item['label'] }}</p>
+                                <p class="text-xs font-medium text-slate-400 mt-0.5">{{ $item['desc'] }}</p>
                             </div>
                             <label class="relative inline-flex items-center cursor-pointer">
                                 <input type="checkbox" name="{{ $item['key'] }}" value="1" class="sr-only peer" {{ old($item['key'], $setting?->{$item['key']} ?? true) ? 'checked' : '' }}>
@@ -258,7 +258,7 @@
                     <div class="absolute top-0 left-0 w-full h-1 bg-[#0ea5e9]"></div>
 
                     <div class="border-b border-[#374151]/60 px-6 py-4 bg-[#111827]/20">
-                        <h3 class="font-bold text-[#0284c7] text-lg">Scheduled Reports</h3>
+                        <h3 class="font-bold text-white text-lg">Scheduled Reports</h3>
                     </div>
 
                     <div class="p-6">
@@ -273,8 +273,8 @@
                         @foreach($reportItems as $item)
                         <div class="flex items-center justify-between py-4 {{ !$loop->last ? 'border-b border-[#374151]/60' : '' }}">
                             <div>
-                                <p class="text-sm font-bold text-[#0284c7]">{{ $item['label'] }}</p>
-                                <p class="text-xs font-medium text-[#0284c7]/80 mt-0.5">{{ $item['desc'] }}</p>
+                                <p class="text-sm font-bold text-slate-300">{{ $item['label'] }}</p>
+                                <p class="text-xs font-medium text-slate-400 mt-0.5">{{ $item['desc'] }}</p>
                             </div>
                             <label class="relative inline-flex items-center cursor-pointer">
                                 <input type="checkbox" name="{{ $item['key'] }}" value="1" class="sr-only peer" {{ old($item['key'], $setting?->{$item['key']} ?? false) ? 'checked' : '' }}>

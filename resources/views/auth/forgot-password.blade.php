@@ -9,10 +9,10 @@
     <div class="absolute top-0 left-0 w-full h-1 bg-[#0ea5e9]"></div>
 
     <div class="mb-8 text-center">
-        <!-- Header writeup using #0284c7 -->
-        <h2 class="text-2xl font-bold text-[#0284c7] tracking-tight">Reset Password</h2>
-        <!-- Other text writeup using #0284c7 -->
-        <p class="text-sm text-[#0284c7] mt-2 font-medium">Enter your email address and we will send you a password reset link.</p>
+        <!-- Header text uses White for contrast -->
+        <h2 class="text-2xl font-bold text-white tracking-tight">Reset Password</h2>
+        <!-- Description text uses Slate-400 to prevent eye strain -->
+        <p class="text-sm text-slate-400 mt-2 font-medium">Enter your email address and we will send you a password reset link.</p>
     </div>
 
     <!-- Success Message using Profit Green #10b981 -->
@@ -28,15 +28,16 @@
 
         <!-- Email Field -->
         <div>
-            <!-- Label writeup using #0284c7 -->
-            <label class="block text-sm font-semibold text-[#0284c7] mb-1.5">Email Address</label>
+            <!-- Label uses Slate-300 -->
+            <label class="block text-sm font-semibold text-slate-300 mb-1.5">Email Address</label>
             <div class="relative">
-                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#0284c7]">
+                <!-- Icon uses Slate-400 -->
+                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 12a4 4 0 10-8 0 4 4 0 008 0zm0 0v1.5a2.5 2.5 0 005 0V12a9 9 0 10-9 9m4.5-1.206a8.959 8.959 0 01-4.5 1.207"/></svg>
                 </div>
-                <!-- Input focus rings use primary #0ea5e9, typed text is white so users can read it -->
+                <!-- Input focus rings use primary #0ea5e9, typed text is white, placeholder is Slate-500 -->
                 <input type="email" name="email" value="{{ old('email') }}"
-                    class="w-full bg-[#111827] border border-[#374151]/60 rounded-xl py-3 pl-10 pr-4 text-white placeholder-[#0284c7]/50 focus:ring-2 focus:ring-[#0ea5e9]/50 focus:border-[#0ea5e9] transition-all duration-200"
+                    class="w-full bg-[#111827] border border-[#374151]/60 rounded-xl py-3 pl-10 pr-4 text-white placeholder-slate-500 focus:ring-2 focus:ring-[#0ea5e9]/50 focus:border-[#0ea5e9] transition-all duration-200"
                     placeholder="trader@example.com" required autofocus>
             </div>
         </div>
@@ -58,8 +59,8 @@
         </button>
     </form>
 
-    <!-- Bottom text writeup using #0284c7 -->
-    <p class="mt-8 text-center text-sm text-[#0284c7] font-medium border-t border-[#374151]/60 pt-6">
+    <!-- Bottom text uses Slate-400, keeping link Primary Blue -->
+    <p class="mt-8 text-center text-sm text-slate-400 font-medium border-t border-[#374151]/60 pt-6">
         Remember your password?
         <a href="{{ route('login') }}" class="font-bold text-[#0ea5e9] hover:text-[#0284c7] hover:underline transition-colors">Sign in</a>
     </p>
