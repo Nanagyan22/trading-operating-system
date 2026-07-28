@@ -1,0 +1,362 @@
+/* =============================================================================
+   TRADING OPERATIONS PLATFORM — MAIN STYLESHEET
+   Built with Tailwind CSS v3
+   Import order matters: base → components → utilities
+   ============================================================================= */
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* =============================================================================
+   BASE LAYER — Global resets and defaults
+   ============================================================================= */
+@layer base {
+    /* Smooth scrolling for all anchor navigation */
+    html {
+        scroll-behavior: smooth;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* Default body styling for dark trading dashboard */
+    body {
+        @apply bg-gray-950 text-gray-100 font-sans;
+        min-height: 100vh;
+    }
+
+    /* Heading hierarchy */
+    h1 { @apply text-3xl font-bold tracking-tight; }
+    h2 { @apply text-2xl font-semibold tracking-tight; }
+    h3 { @apply text-xl font-semibold; }
+    h4 { @apply text-lg font-medium; }
+    h5 { @apply text-base font-medium; }
+    h6 { @apply text-sm font-medium; }
+
+    /* Focus rings for accessibility */
+    *:focus-visible {
+        @apply outline-none ring-2 ring-brand-500 ring-offset-2 ring-offset-gray-950;
+    }
+
+    /* Custom scrollbar for dark theme */
+    ::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+        @apply bg-gray-900;
+    }
+    ::-webkit-scrollbar-thumb {
+        @apply bg-gray-600 rounded-full;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+        @apply bg-gray-500;
+    }
+}
+
+/* =============================================================================
+   COMPONENT LAYER — Reusable UI component classes
+   ============================================================================= */
+@layer components {
+
+    /* -------------------------------------------------------------------------
+       CARDS
+       ------------------------------------------------------------------------- */
+    .card {
+        @apply bg-gray-900 border border-gray-800 rounded-xl shadow-card;
+    }
+
+    .card-header {
+        @apply px-6 py-4 border-b border-gray-800;
+    }
+
+    .card-body {
+        @apply px-6 py-4;
+    }
+
+    .card-footer {
+        @apply px-6 py-4 border-t border-gray-800;
+    }
+
+    /* -------------------------------------------------------------------------
+       BUTTONS
+       ------------------------------------------------------------------------- */
+    .btn {
+        @apply inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium rounded-lg transition-all duration-200 focus-visible:outline-none disabled:opacity-50 disabled:cursor-not-allowed;
+    }
+
+    .btn-primary {
+        @apply btn bg-brand-600 text-white hover:bg-brand-700 active:bg-brand-800 shadow-sm;
+    }
+
+    .btn-secondary {
+        @apply btn bg-gray-800 text-gray-200 hover:bg-gray-700 active:bg-gray-600 border border-gray-700;
+    }
+
+    .btn-success {
+        @apply btn bg-emerald-600 text-white hover:bg-emerald-700 active:bg-emerald-800;
+    }
+
+    .btn-danger {
+        @apply btn bg-red-600 text-white hover:bg-red-700 active:bg-red-800;
+    }
+
+    .btn-warning {
+        @apply btn bg-amber-500 text-white hover:bg-amber-600 active:bg-amber-700;
+    }
+
+    .btn-ghost {
+        @apply btn text-gray-400 hover:text-gray-200 hover:bg-gray-800;
+    }
+
+    .btn-sm {
+        @apply px-3 py-1.5 text-xs;
+    }
+
+    .btn-lg {
+        @apply px-6 py-3 text-base;
+    }
+
+    /* -------------------------------------------------------------------------
+       FORM ELEMENTS
+       ------------------------------------------------------------------------- */
+    .form-input {
+        @apply w-full bg-gray-800 border border-gray-700 text-gray-100 rounded-lg px-4 py-2.5 text-sm
+               placeholder-gray-500 transition-colors duration-200
+               focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent
+               disabled:opacity-50 disabled:cursor-not-allowed;
+    }
+
+    .form-select {
+        @apply form-input appearance-none cursor-pointer;
+    }
+
+    .form-textarea {
+        @apply form-input resize-y min-h-[100px];
+    }
+
+    .form-label {
+        @apply block text-sm font-medium text-gray-300 mb-1.5;
+    }
+
+    .form-error {
+        @apply text-xs text-red-400 mt-1;
+    }
+
+    .form-hint {
+        @apply text-xs text-gray-500 mt-1;
+    }
+
+    .form-group {
+        @apply space-y-1;
+    }
+
+    /* -------------------------------------------------------------------------
+       STATUS BADGES
+       ------------------------------------------------------------------------- */
+    .badge {
+        @apply inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium;
+    }
+
+    .badge-success {
+        @apply badge bg-emerald-500/10 text-emerald-400 border border-emerald-500/20;
+    }
+
+    .badge-danger {
+        @apply badge bg-red-500/10 text-red-400 border border-red-500/20;
+    }
+
+    .badge-warning {
+        @apply badge bg-amber-500/10 text-amber-400 border border-amber-500/20;
+    }
+
+    .badge-info {
+        @apply badge bg-blue-500/10 text-blue-400 border border-blue-500/20;
+    }
+
+    .badge-neutral {
+        @apply badge bg-gray-500/10 text-gray-400 border border-gray-500/20;
+    }
+
+    /* -------------------------------------------------------------------------
+       LIVE STATUS INDICATORS
+       ------------------------------------------------------------------------- */
+    .status-dot {
+        @apply inline-block w-2 h-2 rounded-full;
+    }
+
+    .status-dot-online {
+        @apply status-dot bg-emerald-500 animate-pulse;
+    }
+
+    .status-dot-offline {
+        @apply status-dot bg-red-500;
+    }
+
+    .status-dot-pending {
+        @apply status-dot bg-amber-500 animate-pulse-slow;
+    }
+
+    /* -------------------------------------------------------------------------
+       TRADING SPECIFIC COMPONENTS
+       ------------------------------------------------------------------------- */
+
+    /* Profit / Loss display */
+    .profit-positive {
+        @apply text-emerald-400 font-mono font-semibold;
+    }
+
+    .profit-negative {
+        @apply text-red-400 font-mono font-semibold;
+    }
+
+    .profit-neutral {
+        @apply text-gray-400 font-mono font-semibold;
+    }
+
+    /* Metric cards used on dashboard and command center */
+    .metric-card {
+        @apply card p-5 space-y-1;
+    }
+
+    .metric-label {
+        @apply text-xs font-medium text-gray-500 uppercase tracking-wider;
+    }
+
+    .metric-value {
+        @apply text-2xl font-bold font-mono text-gray-100;
+    }
+
+    .metric-change {
+        @apply text-xs font-medium;
+    }
+
+    /* Signal feed items */
+    .signal-item {
+        @apply flex items-center gap-3 p-3 rounded-lg bg-gray-800/50 border border-gray-700/50
+               hover:bg-gray-800 transition-colors duration-150;
+    }
+
+    /* Table styles */
+    .table-wrapper {
+        @apply overflow-x-auto rounded-xl border border-gray-800;
+    }
+
+    .data-table {
+        @apply w-full text-sm text-left;
+    }
+
+    .data-table thead {
+        @apply bg-gray-800/50;
+    }
+
+    .data-table thead th {
+        @apply px-4 py-3 text-xs font-semibold text-gray-400 uppercase tracking-wider whitespace-nowrap;
+    }
+
+    .data-table tbody tr {
+        @apply border-t border-gray-800 hover:bg-gray-800/30 transition-colors duration-100;
+    }
+
+    .data-table tbody td {
+        @apply px-4 py-3 text-gray-300;
+    }
+
+    /* Sidebar navigation items */
+    .nav-item {
+        @apply flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-gray-400
+               hover:text-gray-100 hover:bg-gray-800 transition-all duration-150 cursor-pointer;
+    }
+
+    .nav-item-active {
+        @apply nav-item bg-brand-600/10 text-brand-400 border border-brand-500/20;
+    }
+
+    /* Alert boxes */
+    .alert {
+        @apply flex items-start gap-3 p-4 rounded-lg border text-sm;
+    }
+
+    .alert-success {
+        @apply alert bg-emerald-500/10 border-emerald-500/20 text-emerald-300;
+    }
+
+    .alert-danger {
+        @apply alert bg-red-500/10 border-red-500/20 text-red-300;
+    }
+
+    .alert-warning {
+        @apply alert bg-amber-500/10 border-amber-500/20 text-amber-300;
+    }
+
+    .alert-info {
+        @apply alert bg-blue-500/10 border-blue-500/20 text-blue-300;
+    }
+
+    /* Progress bar */
+    .progress-bar-wrapper {
+        @apply w-full bg-gray-800 rounded-full h-2;
+    }
+
+    .progress-bar-fill {
+        @apply h-2 rounded-full transition-all duration-500;
+    }
+
+    /* Dividers */
+    .divider {
+        @apply border-t border-gray-800 my-4;
+    }
+
+    /* Empty state */
+    .empty-state {
+        @apply flex flex-col items-center justify-center py-16 text-center;
+    }
+
+    .empty-state-icon {
+        @apply text-gray-600 mb-4;
+    }
+
+    .empty-state-title {
+        @apply text-gray-400 font-medium mb-2;
+    }
+
+    .empty-state-description {
+        @apply text-gray-600 text-sm max-w-sm;
+    }
+}
+
+/* =============================================================================
+   UTILITY LAYER — Custom utilities not covered by Tailwind defaults
+   ============================================================================= */
+@layer utilities {
+    /* Text gradient for headings */
+    .text-gradient {
+        @apply bg-clip-text text-transparent bg-gradient-to-r from-brand-400 to-brand-600;
+    }
+
+    /* Glass morphism effect for overlays */
+    .glass {
+        background: rgba(17, 24, 39, 0.8);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+    }
+
+    /* Numeric font rendering for financial data */
+    .tabular-nums {
+        font-variant-numeric: tabular-nums;
+    }
+
+    /* Hide scrollbar but keep scroll functionality */
+    .scrollbar-hidden {
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+    }
+    .scrollbar-hidden::-webkit-scrollbar {
+        display: none;
+    }
+
+    /* Truncate text with ellipsis */
+    .text-truncate {
+        @apply overflow-hidden whitespace-nowrap text-ellipsis;
+    }
+}

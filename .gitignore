@@ -1,0 +1,49 @@
+*.log
+.DS_Store
+.env
+.env.backup
+.env.production
+.phpactor.json
+.phpunit.result.cache
+/.codex
+/.cursor/
+/.idea
+/.nova
+/.phpunit.cache
+/.vscode
+/.zed
+/auth.json
+/node_modules
+/public/build
+/public/fonts-manifest.dev.json
+/public/hot
+/public/storage
+/storage/*.key
+/storage/pail
+/vendor
+_ide_helper.php
+Homestead.json
+Homestead.yaml
+Thumbs.db
+
+# Python
+venv/
+__pycache__/
+*.pyc
+
+# Trading session data
+po_auth_state.json
+
+# Logs
+logs/
+
+# Local testing scripts
+capture_po_session.py
+test_full_trade.py
+test_txtconnect_direct.py
+trading_backend/*.session
+# Trading sessions
+trading_backend/sessions/
+*.session
+*.json
+!package.json

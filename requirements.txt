@@ -1,0 +1,51 @@
+# ============================================================
+# Professional Trading Operations Platform - Python Backend
+# Python 3.11 Required
+# ============================================================
+
+# --- Redis Bridge ---
+redis==5.0.7                  # redis-py with async support (redis[hiredis] for performance)
+hiredis==2.3.2                # C-accelerated Redis parser (significant throughput gain)
+
+# --- Database (MySQL) ---
+SQLAlchemy==2.0.31            # ORM + Core — 2.x async-compatible
+mysql-connector-python==8.4.0 # Official MySQL 8 driver (dialect: mysql+mysqlconnector)
+PyMySQL==1.1.1                # Fallback pure-Python driver if needed
+
+# --- Environment & Config ---
+python-dotenv==1.0.1          # Load .env for DB creds, Redis URL, API keys
+
+# --- Telegram Scraping ---
+Telethon==1.36.0              # MTProto Telegram client (async, battle-tested)
+
+# --- Broker Execution ---
+playwright==1.45.0            # Headless browser automation for broker UIs
+# Run after install: playwright install chromium
+
+# --- ML & Data ---
+pandas==2.2.2                 # DataFrames for trade history analysis
+numpy==1.26.4                 # Numerical operations (pandas dependency)
+scikit-learn==1.5.1           # ML models: RandomForest, classification, regression
+scipy==1.13.1                 # Statistical analysis (drawdown, volatility metrics)
+joblib==1.4.2                 # Model serialization / persistence
+
+# --- HTTP & Price Feeds ---
+httpx==0.27.0                 # Async HTTP client for price feed APIs
+aiohttp==3.9.5                # Alternative async HTTP (some broker APIs prefer this)
+
+# --- Scheduling (ML cron-like jobs) ---
+APScheduler==3.10.4           # In-process job scheduler (cron-style ML runs)
+
+# --- Logging & Monitoring ---
+loguru==0.7.2                 # Superior structured logging vs standard logging
+
+# --- Data Validation ---
+pydantic==2.8.2               # Validate incoming Redis JSON payloads safely
+
+# --- Async Utilities ---
+asyncio-mqtt==0.16.2          # Optional: if MQTT needed later
+anyio==4.4.0                  # Async backend abstraction
+
+# --- Testing ---
+pytest==8.2.2                 # Test runner
+pytest-asyncio==0.23.7        # Async test support

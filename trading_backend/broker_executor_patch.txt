@@ -1,0 +1,69 @@
+INTEGRATION INSTRUCTIONS FOR broker_executor.py
+================================================
+
+ADD THESE LINES AT THE SPECIFIED LOCATIONS:
+
+-------------------
+1. ADD IMPORT (after line 27)
+-------------------
+After: from db_manager import get_trade_by_id, update_trade_status, get_session
+
+Add:
+from notification_manager import get_notification_manager
+
+# Global notification manager
+_notification_manager = None
+
+async def get_nm():
+    """Get notification manager singleton"""
+    global _notification_manager
+    if _notification_manager is None:
+        _notification_manager = await get_notification_manager()
+    return _notification_manager
+
+
+-------------------
+2. NOTIFY WHEN TRADE OPENS (after line 780, inside execute_trade function)
+-------------------
+After the successful trade placement, find where it says:
+    await update_trade_status(trade_id, "executing")
+
+Add immediately after:
+    # Notify trade opened
+    try:
+        nm = await get_nm()
+        await nm.notify_trade_executed(
+            user_id=trade.user_id,
+            trade_data={
+                'trade_id': trade_id,
+                'pair': asset,
+                'direction': direction,
+                'stake': stake_amount,
+                'duration': duration_seconds
+            }
+        )
+    except Exception as e:
+        logger.warning(f"📱 Notification failed: {e}")
+
+
+-------------------
+3. NOTIFY WHEN TRADE COMPLETES (after line 590, inside monitor_trade_outcome function)
+-------------------
+After: await update_trade_status(trade_id=trade_id, status=status, profit_loss=pl)
+
+Add:
+    # Notify trade completed
+    try:
+        nm = await get_nm()
+        await nm.notify_trade_completed(
+            user_id=trade.user_id,
+            trade_data={
+                'trade_id': trade_id,
+                'pair': trade.pair,
+                'outcome': status,  # 'win', 'loss', or 'tie'
+                'pnl': float(pl) if pl else 0.0
+            }
+        )
+    except Exception as e:
+        logger.warning(f"📱 Notification failed: {e}")
+
