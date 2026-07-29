@@ -519,11 +519,12 @@ if __name__ == "__main__":
         redis_url = os.getenv("REDIS_URL", "redis://localhost")
         redis_client = await aioredis.from_url(redis_url)
 
-        # 2. Pre-warm Pocket Option Browser using the broker_executor code
+        # 2. Pocket Option browser initializes per trading account during execution.
+        # Multi-account production mode: account_id is provided when a trade is triggered.
         from broker_executor import POBrowserManager
         browser_mgr = POBrowserManager.get_instance()
-        await browser_mgr.initialize()
-        logger.success("✅ Pocket Option Session Pre-Warmed & Ready.")
+
+        logger.info("✅ Pocket Option Browser Manager Ready (lazy initialization mode).")
 
         # 3. Start Telegram Scraper
         def get_base_stake():

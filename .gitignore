@@ -47,3 +47,9 @@ trading_backend/sessions/
 *.session
 *.json
 !package.json
+
+# ML Models
+trading_backend/ml_models/*.joblib
+
+# ML Models
+trading_backend/ml_models/*.joblib
