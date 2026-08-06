@@ -18,8 +18,8 @@
      ================================================================ --}}
 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
     <div>
-        <!-- Header writeup using #0284c7 -->
-        <h1 class="text-2xl font-bold text-[#0284c7] tracking-tight flex items-center gap-2">
+        <!-- Header uses White for strong contrast -->
+        <h1 class="text-2xl font-bold text-white tracking-tight flex items-center gap-2">
             🔔 Notifications
             @if ($unreadCount > 0)
                 <span class="inline-flex items-center justify-center h-6 w-6
@@ -29,8 +29,8 @@
                 </span>
             @endif
         </h1>
-        <!-- Text writeup using #0284c7 -->
-        <p class="mt-1 text-sm text-[#0284c7] font-medium">
+        <!-- Subtitle uses Slate-400 -->
+        <p class="mt-1 text-sm text-slate-400 font-medium">
             Platform inbox and delivery preferences.
         </p>
     </div>
@@ -42,7 +42,7 @@
             @click="activeTab = 'inbox'"
             :class="activeTab === 'inbox'
                 ? 'bg-[#0ea5e9] text-white shadow-md'
-                : 'text-[#0284c7] hover:text-[#0ea5e9]'"
+                : 'text-slate-400 hover:text-[#0ea5e9]'"
             class="px-4 py-1.5 rounded-lg text-sm font-bold transition-all duration-200"
         >
             📥 Inbox
@@ -58,7 +58,7 @@
             @click="activeTab = 'preferences'"
             :class="activeTab === 'preferences'
                 ? 'bg-[#0ea5e9] text-white shadow-md'
-                : 'text-[#0284c7] hover:text-[#0ea5e9]'"
+                : 'text-slate-400 hover:text-[#0ea5e9]'"
             class="px-4 py-1.5 rounded-lg text-sm font-bold transition-all duration-200"
         >
             ⚙️ Preferences
@@ -96,7 +96,8 @@
 
     {{-- Inbox toolbar --}}
     <div class="flex items-center justify-between mb-4">
-        <p class="text-sm font-medium text-[#0284c7]">
+        <!-- Main count text uses Slate-400, numbers pop in Primary Blue -->
+        <p class="text-sm font-medium text-slate-400">
             <span class="font-bold text-[#0ea5e9]">{{ $notifications->total() }}</span>
             notification{{ $notifications->total() !== 1 ? 's' : '' }}
             @if ($unreadCount > 0)
@@ -136,10 +137,10 @@
                             rounded-full bg-[#111827]/60 mb-4 text-3xl">
                     📭
                 </div>
-                <p class="text-sm font-bold text-[#0284c7]">
+                <p class="text-sm font-bold text-slate-300">
                     Your inbox is empty
                 </p>
-                <p class="text-xs text-[#0284c7]/80 mt-1.5 font-medium max-w-xs">
+                <p class="text-xs text-slate-400 mt-1.5 font-medium max-w-xs">
                     Platform alerts will appear here as they are triggered.
                 </p>
             </div>
@@ -198,15 +199,16 @@
                         {{-- Content --}}
                         <div class="flex-1 min-w-0">
                             <div class="flex items-start justify-between gap-2">
-                                <!-- Text writeup #0284c7 -->
-                                <p class="text-sm font-bold {{ $isUnread ? 'text-[#0ea5e9]' : 'text-[#0284c7]' }}">
+                                <!-- Read titles are Slate-300, Unread titles are Primary Blue -->
+                                <p class="text-sm font-bold {{ $isUnread ? 'text-[#0ea5e9]' : 'text-slate-300' }}">
                                     {{ $title }}
                                 </p>
                                 <span class="text-xs text-[#0ea5e9] font-bold font-mono shrink-0 mt-0.5">
                                     {{ $notification->created_at->diffForHumans() }}
                                 </span>
                             </div>
-                            <p class="mt-0.5 text-xs text-[#0284c7] font-medium leading-relaxed">
+                            <!-- Message text uses Slate-400 -->
+                            <p class="mt-0.5 text-xs text-slate-400 font-medium leading-relaxed">
                                 {{ $message }}
                             </p>
                         </div>
@@ -237,9 +239,9 @@
                                 </button>
                             </form>
                         @else
-                            {{-- Read indicator --}}
+                            {{-- Read indicator icon uses Slate-500 --}}
                             <div class="shrink-0 self-center flex h-8 w-8 items-center
-                                        justify-center rounded-lg text-[#0284c7]/50">
+                                        justify-center rounded-lg text-slate-500">
                                 <svg class="h-4 w-4" fill="currentColor" viewBox="0 0 20 20">
                                     <path fill-rule="evenodd"
                                           d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293
@@ -292,16 +294,16 @@
                             bg-[#1f2937]/40 backdrop-blur-md overflow-hidden shadow-xl">
 
                     {{-- Alert type header --}}
-                    <div class="flex items-center gap-3 border-b border-[#374151]/60 px-5 py-4">
+                    <div class="flex items-center gap-3 border-b border-[#374151]/60 px-5 py-4 bg-[#111827]/20">
                         <span class="flex h-9 w-9 items-center justify-center
                                      rounded-lg bg-[#111827] border border-[#374151]/60 text-lg shrink-0">
                             {{ $icon }}
                         </span>
                         <div>
-                            <!-- Header Text #0284c7 -->
-                            <p class="text-sm font-bold text-[#0284c7]">{{ $label }}</p>
-                            <!-- Desc Text #0284c7 -->
-                            <p class="text-xs text-[#0284c7]/80 mt-0.5 font-medium">{{ $desc }}</p>
+                            <!-- Header Text uses White -->
+                            <p class="text-sm font-bold text-white">{{ $label }}</p>
+                            <!-- Desc Text uses Slate-400 -->
+                            <p class="text-xs text-slate-400 mt-0.5 font-medium">{{ $desc }}</p>
                         </div>
                     </div>
 
@@ -333,7 +335,8 @@
 
                                     <div class="flex items-center gap-2">
                                         <span class="text-base">{{ $channel['icon'] }}</span>
-                                        <span class="text-xs font-bold text-[#0284c7]
+                                        <!-- Labels use Slate-300, hover to Primary Blue -->
+                                        <span class="text-xs font-bold text-slate-300
                                                      group-hover:text-[#0ea5e9] transition-colors">
                                             {{ $channel['label'] }}
                                         </span>
@@ -402,7 +405,7 @@
                 </svg>
                 <span x-text="submitting ? 'Saving…' : 'Save Preferences'"></span>
             </button>
-            <p class="text-xs font-medium text-[#0284c7]">
+            <p class="text-xs font-medium text-slate-400">
                 Changes apply immediately to all future notifications.
             </p>
         </div>

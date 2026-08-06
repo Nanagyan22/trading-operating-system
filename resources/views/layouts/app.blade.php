@@ -148,17 +148,23 @@
                     </span>
                 </a>
 
-                <a href="{{ route('command-center') }}"
-                   class="{{ request()->routeIs('command-center') ? 'nav-item-active' : 'nav-item' }}"
-                   title="Command Center">
-                    <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                              d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
-                    </svg>
-                    <span class="transition-opacity duration-200" :class="sidebarMini ? 'opacity-0 w-0 overflow-hidden' : 'opacity-100'">
-                        Command Center
-                    </span>
-                </a>
+                <a href="{{ route('cockpit') }}"
+            class="{{ request()->routeIs('cockpit') ? 'nav-item-active' : 'nav-item' }}"
+            title="Trading Cockpit">
+                <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M3 12h3m12 0h3M12 3v3m0 12v3M6.343 6.343l2.121 2.121m7.072 7.072l2.121 2.121m0-11.314l-2.121 2.121m-7.072 7.072l-2.121 2.121"/>
+                    <circle cx="12" cy="12" r="3"/>
+                </svg>
+
+                <span
+                    class="transition-opacity duration-200"
+                    :class="sidebarMini ? 'opacity-0 w-0 overflow-hidden' : 'opacity-100'">
+
+                    Trading Cockpit
+
+                </span>
+            </a>
             </div>
 
             {{-- Trading Section --}}
@@ -215,29 +221,9 @@
                     Automation
                 </p>
                 <div class="space-y-0.5">
-                    <a href="{{ route('strategies.index') }}"
-                       class="{{ request()->routeIs('strategies.*') ? 'nav-item-active' : 'nav-item' }}"
-                       title="Strategies">
-                        <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                  d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
-                        </svg>
-                        <span class="transition-opacity duration-200" :class="sidebarMini ? 'opacity-0 w-0 overflow-hidden' : 'opacity-100'">
-                            Strategies
-                        </span>
-                    </a>
 
-                    <a href="{{ route('replay.index') }}"
-                       class="{{ request()->routeIs('replay.*') ? 'nav-item-active' : 'nav-item' }}"
-                       title="Replay">
-                        <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                  d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
-                        </svg>
-                        <span class="transition-opacity duration-200" :class="sidebarMini ? 'opacity-0 w-0 overflow-hidden' : 'opacity-100'">
-                            Replay
-                        </span>
-                    </a>
+
+
                 </div>
             </div>
 
@@ -249,17 +235,6 @@
                     Finance
                 </p>
                 <div class="space-y-0.5">
-                    <a href="{{ route('money-management.index') }}"
-                       class="{{ request()->routeIs('money-management.*') ? 'nav-item-active' : 'nav-item' }}"
-                       title="Money Management">
-                        <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                  d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                        </svg>
-                        <span class="transition-opacity duration-200" :class="sidebarMini ? 'opacity-0 w-0 overflow-hidden' : 'opacity-100'">
-                            Money Mgmt
-                        </span>
-                    </a>
 
                     <a href="{{ route('analytics.index') }}"
                        class="{{ request()->routeIs('analytics.*') ? 'nav-item-active' : 'nav-item' }}"
@@ -273,17 +248,7 @@
                         </span>
                     </a>
 
-                    <a href="{{ route('isre.index') }}"
-                       class="{{ request()->routeIs('isre.*') ? 'nav-item-active' : 'nav-item' }}"
-                       title="AI Recommendations">
-                        <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                  d="M13 10V3L4 14h7v7l9-11h-7z"/>
-                        </svg>
-                        <span class="transition-opacity duration-200" :class="sidebarMini ? 'opacity-0 w-0 overflow-hidden' : 'opacity-100'">
-                            AI Engine
-                        </span>
-                    </a>
+
 
                     <a href="{{ route('reports.index') }}"
                        class="{{ request()->routeIs('reports.*') ? 'nav-item-active' : 'nav-item' }}"

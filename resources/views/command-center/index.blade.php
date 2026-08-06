@@ -39,6 +39,18 @@
         {{-- Emergency Controls --}}
         <div class="flex items-center gap-3 flex-wrap">
 
+            {{-- Start (GREEN) --}}
+            <button
+                @click="sendCommand('resume')"
+                :disabled="commanding"
+                class="inline-flex items-center gap-2 rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-5 py-2.5 text-sm font-bold text-emerald-400 hover:bg-emerald-500/20 disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-lg shadow-black/10"
+            >
+                <svg class="h-4 w-4" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd"/>
+                </svg>
+                Start
+            </button>
+
             {{-- Pause (YELLOW) --}}
             <button
                 @click="sendCommand('pause')"
@@ -49,18 +61,6 @@
                     <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zM7 8a1 1 0 012 0v4a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v4a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd"/>
                 </svg>
                 Pause Assistant
-            </button>
-
-            {{-- Resume (GREEN) --}}
-            <button
-                @click="sendCommand('resume')"
-                :disabled="commanding"
-                class="inline-flex items-center gap-2 rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-5 py-2.5 text-sm font-bold text-emerald-400 hover:bg-emerald-500/20 disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-lg shadow-black/10"
-            >
-                <svg class="h-4 w-4" fill="currentColor" viewBox="0 0 20 20">
-                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd"/>
-                </svg>
-                Resume
             </button>
 
             {{-- Emergency Stop (RED) --}}
@@ -74,6 +74,7 @@
                 </svg>
                 🚨 Emergency Stop
             </button>
+
         </div>
     </div>
 
@@ -112,14 +113,14 @@
                           :class="{
                               'bg-emerald-400 animate-ping': data.bot_status?.status === 'running',
                               'bg-yellow-400 animate-pulse': data.bot_status?.status === 'paused',
-                              'bg-red-400': data.bot_status?.status === 'stopped' || !data.bot_status?.online || data.bot_status?.status === 'offline'
+                              'bg-red-400': data.bot_status?.status === 'emergency_stop' || !data.bot_status?.online || data.bot_status?.status === 'offline'
                           }"
                     ></span>
                     <span class="relative inline-flex rounded-full h-3.5 w-3.5"
                           :class="{
                               'bg-emerald-500': data.bot_status?.status === 'running',
                               'bg-yellow-500': data.bot_status?.status === 'paused',
-                              'bg-red-500': data.bot_status?.status === 'stopped' || !data.bot_status?.online || data.bot_status?.status === 'offline'
+                              'bg-red-500': data.bot_status?.status === 'emergency_stop' || !data.bot_status?.online || data.bot_status?.status === 'offline'
                           }"
                     ></span>
                 </div>
@@ -128,7 +129,7 @@
                       :class="{
                           'text-emerald-400': data.bot_status?.status === 'running',
                           'text-yellow-400': data.bot_status?.status === 'paused',
-                          'text-red-400': data.bot_status?.status === 'stopped' || !data.bot_status?.online || data.bot_status?.status === 'offline'
+                          'text-red-400': data.bot_status?.status === 'emergency_stop' || !data.bot_status?.online || data.bot_status?.status === 'offline'
                       }"
                       x-text="data.bot_status?.status ?? 'Unknown'"></span>
             </div>
@@ -586,10 +587,7 @@ function commandCenter(initialPayload, accountId) {
                 });
                 const json = await response.json();
                 if (json.success) {
-                    if (this.ignoreBotStatus && json.data.bot_status) {
-                        json.data.bot_status = this.data.bot_status;
-                    }
-                    this.data        = json.data || this.data;
+                    this.data = json.data || this.data;
                     this.lastUpdated = getPreciseTime();
                 }
             } catch (err) {
@@ -606,24 +604,6 @@ function commandCenter(initialPayload, accountId) {
             this.commanding = true;
             this.commandMsg = '';
 
-            if (this.data && this.data.bot_status) {
-                this.ignoreBotStatus = true;
-
-                if (action === 'pause') {
-                    this.data.bot_status.status = 'paused';
-                    this.data.bot_status.online = true;
-                }
-                if (action === 'resume') {
-                    this.data.bot_status.status = 'running';
-                    this.data.bot_status.online = true;
-                }
-                if (action === 'emergency_stop') {
-                    this.data.bot_status.status = 'stopped';
-                    this.data.bot_status.online = false;
-                }
-
-                setTimeout(() => { this.ignoreBotStatus = false; }, 3000);
-            }
 
             try {
                 const body = JSON.stringify({
