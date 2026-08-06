@@ -1,0 +1,43 @@
+======================================================
+TTIP TOS - ORCHESTRATION AUDIT
+======================================================
+
+========== MAIN ==========
+./phase12_orchestration_audit.sh:9:grep -R "TradeCommandBuilder().build" -n .
+./main.py:57:        command = TradeCommandBuilder().build(state)
+./phase3_tos_runtime_report.txt:99:            command = TradeCommandBuilder().build(state)
+./phase3_tos_runtime_report.txt:230:            command = TradeCommandBuilder().build(state)
+./test_tos_v2.py:50:    command = TradeCommandBuilder().build(state)
+./tos/simulation/runtime_loop.py:94:            command = TradeCommandBuilder().build(state)
+./tos/simulation/simulation_runner.py:99:            command = TradeCommandBuilder().build(state)
+./phase1_tos_foundation_report.txt:201:        command = TradeCommandBuilder().build(state)
+./phase1_tos_foundation_report.txt:597:tos/simulation/runtime_loop.py:            command = TradeCommandBuilder().build(state)
+./phase1_tos_foundation_report.txt:599:tos/simulation/simulation_runner.py:            command = TradeCommandBuilder().build(state)
+
+========== FINAL DECISION ==========
+./phase12_orchestration_audit.sh:13:grep -R "FinalDecisionEngine()" -n .
+./phase3_tos_runtime_report.txt:53:        final = FinalDecisionEngine()
+./tos/simulation/runtime_loop.py:48:        final = FinalDecisionEngine()
+./phase2_tos_pipeline_report.txt:426:tos/simulation/runtime_loop.py:        final = FinalDecisionEngine()
+
+========== PIPELINE.RUN ==========
+./phase12_orchestration_audit.sh:17:grep -R "pipeline.run" -n .
+./phase3_tos_runtime_report.txt:77:            state = tos.pipeline.run(state)
+./phase3_tos_runtime_report.txt:228:            state = tos.pipeline.run(state)
+./tos/simulation/runtime_loop.py:72:            state = tos.pipeline.run(state)
+./tos/simulation/simulation_runner.py:97:            state = tos.pipeline.run(state)
+./phase4_pipeline_gap_report.txt:77:72:            state = tos.pipeline.run(state)
+./phase4_pipeline_gap_report.txt:83:97:            state = tos.pipeline.run(state)
+./phase8_exposure_validation.sh:36:state = tos.pipeline.run(state)
+./phase10_risk_flow_audit.sh:36:state = tos.pipeline.run(state)
+
+========== EXECUTE ==========
+
+========== PRODUCTION BROKER ==========
+./phase12_orchestration_audit.sh:25:grep -R "ProductionBrokerAdapter" -n .
+./phase3_tos_runtime_report.txt:288:class ProductionBrokerAdapter:
+./tos/services/production_broker_adapter.py:4:class ProductionBrokerAdapter:
+
+======================================================
+ORCHESTRATION AUDIT COMPLETE
+======================================================

@@ -1,0 +1,406 @@
+======================================================
+TTIP TOS - CAPITAL & POSITION AUDIT
+======================================================
+
+========== TRADE ALLOCATION ENGINE ==========
+from tos.models.trade_allocation import (
+    TradeAllocation,
+)
+
+
+class TradeAllocationEngine:
+
+    def run(self, state):
+
+        score = state.decision_snapshot.decision_score
+
+        if score >= 95:
+
+            base_risk = 3.00
+
+        elif score >= 90:
+
+            base_risk = 2.50
+
+        elif score >= 80:
+
+            base_risk = 2.00
+
+        elif score >= 70:
+
+            base_risk = 1.50
+
+        else:
+
+            base_risk = 1.00
+
+        allocation_factor = round(
+            score / 100.0,
+            2,
+        )
+
+        recovery_factor = 1.00
+
+        if state.recovery.active:
+
+            recovery_factor = 0.75
+
+        capital_factor = 1.00
+
+        if not state.capital.safe_to_trade:
+
+            capital_factor = 0.00
+
+        final_risk = round(
+
+            base_risk
+
+            * allocation_factor
+
+            * recovery_factor
+
+            * capital_factor,
+
+            2,
+
+        )
+
+        state.allocation = TradeAllocation(
+
+            allocation_factor=allocation_factor,
+
+            recovery_factor=recovery_factor,
+
+            final_risk_percent=final_risk,
+
+            explanation="Decision Score Allocation",
+
+        )
+
+        return state
+
+========== POSITION ENGINE ==========
+from tos.models.position_plan import PositionPlan
+
+
+class PositionEngine:
+
+    def run(self, state):
+
+        balance = min(
+            state.available_balance,
+            state.capital.tradable_balance,
+        )
+
+        risk_percent = (
+            state.allocation.final_risk_percent
+        )
+
+        multiplier = state.strategy.multiplier
+
+        m0 = round(
+            balance * risk_percent / 100,
+            2,
+        )
+
+        m1 = round(
+            m0 * multiplier,
+            2,
+        )
+
+        m2 = round(
+            m1 * multiplier,
+            2,
+        )
+
+        m3 = round(
+            m2 * multiplier,
+            2,
+        )
+
+        state.position = PositionPlan(
+
+            risk_percent=round(
+                risk_percent,
+                2,
+            ),
+
+            m0=m0,
+
+            m1=m1,
+
+            m2=m2,
+
+            m3=m3,
+
+            total_exposure=round(
+                m0 + m1 + m2 + m3,
+                2,
+            ),
+
+        )
+
+        return state
+
+========== DYNAMIC MARTINGALE ENGINE ==========
+from tos.models.martingale_plan import (
+    MartingalePlan,
+)
+
+
+class DynamicMartingaleEngine:
+
+    def run(self, state):
+
+        base = state.position.m0
+
+        multiplier = state.strategy.multiplier
+
+        level = state.strategy.max_martingale
+
+        if state.recovery.active:
+
+            multiplier *= 0.95
+
+        if state.strategy_plan.mode == "DEFENSIVE":
+
+            multiplier *= 0.90
+
+        elif state.strategy_plan.mode == "CAUTIOUS":
+
+            multiplier *= 0.95
+
+        elif state.strategy_plan.mode == "ATTACK":
+
+            multiplier *= 1.05
+
+        m0 = round(base, 2)
+
+        m1 = round(m0 * multiplier, 2)
+
+        m2 = round(m1 * multiplier, 2)
+
+        m3 = round(m2 * multiplier, 2)
+
+        total = round(
+            m0 + m1 + m2 + m3,
+            2,
+        )
+
+        state.martingale = MartingalePlan(
+
+            enabled=True,
+
+            multiplier=round(
+                multiplier,
+                2,
+            ),
+
+            maximum_level=level,
+
+            m0=m0,
+
+            m1=m1,
+
+            m2=m2,
+
+            m3=m3,
+
+            total_exposure=total,
+
+            reason="Dynamic martingale computed from execution strategy.",
+
+        )
+
+        return state
+
+========== CAPITAL PROTECTION ENGINE ==========
+from tos.models.capital_protection import (
+    CapitalProtection,
+)
+
+
+class CapitalProtectionEngine:
+
+    def run(self, state):
+
+        reserve = state.session_plan.reserve_required
+
+        available = state.available_balance
+
+        tradable = max(
+            0.0,
+            available - reserve,
+        )
+
+        ratio = 0.0
+
+        if available > 0:
+
+            ratio = reserve / available * 100
+
+        safe = tradable > 0
+
+        state.capital = CapitalProtection(
+
+            protected_balance=round(
+                reserve,
+                2,
+            ),
+
+            tradable_balance=round(
+                tradable,
+                2,
+            ),
+
+            reserve_ratio=round(
+                ratio,
+                2,
+            ),
+
+            safe_to_trade=safe,
+
+            reason=(
+                "Capital protected."
+                if safe
+                else
+                "Reserve exhausted."
+            ),
+
+        )
+
+        return state
+
+========== WORST CASE CAPITAL ENGINE ==========
+from tos.models.worst_case_capital import (
+    WorstCaseCapital,
+)
+
+
+class WorstCaseCapitalEngine:
+
+    def run(self, state):
+
+        exposure = state.martingale.total_exposure
+
+        recovery = state.recovery_plan.recover_next_trade
+
+        reserve = state.capital.protected_balance
+
+        available = state.account.balance
+
+        required = round(
+            exposure + recovery + reserve,
+            2,
+        )
+
+        remaining = round(
+            available - required,
+            2,
+        )
+
+        ratio = 0.0
+
+        if required > 0:
+
+            ratio = round(
+                available / required * 100,
+                2,
+            )
+
+        survivable = available >= required
+
+        reason = (
+
+            "Worst-case capital verified."
+
+            if survivable
+
+            else
+
+            "Reduce exposure before trading."
+
+        )
+
+        state.worst_case = WorstCaseCapital(
+
+            required_capital=required,
+
+            available_capital=round(
+                available,
+                2,
+            ),
+
+            reserve_remaining=max(
+                0.0,
+                remaining,
+            ),
+
+            survival_ratio=ratio,
+
+            survivable=survivable,
+
+            reason=reason,
+
+        )
+
+        return state
+
+========== POSITION MODEL ==========
+from dataclasses import dataclass
+
+
+@dataclass(slots=True)
+class PositionPlan:
+
+    risk_percent: float
+
+    m0: float
+
+    m1: float
+
+    m2: float
+
+    m3: float
+
+    total_exposure: float
+
+========== CAPITAL MODEL ==========
+from dataclasses import dataclass
+
+
+@dataclass(slots=True)
+class CapitalProtection:
+
+    protected_balance: float
+
+    tradable_balance: float
+
+    reserve_ratio: float
+
+    safe_to_trade: bool
+
+    reason: str
+
+========== WORST CASE MODEL ==========
+from dataclasses import dataclass
+
+
+@dataclass(slots=True)
+class WorstCaseCapital:
+
+    required_capital: float
+
+    available_capital: float
+
+    reserve_remaining: float
+
+    survival_ratio: float
+
+    survivable: bool
+
+    reason: str
+
+======================================================
+CAPITAL AUDIT COMPLETE
+======================================================

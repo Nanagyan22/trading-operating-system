@@ -1,0 +1,304 @@
+======================================================
+TTIP TOS - PRODUCTION INSPECTION AUDIT
+======================================================
+
+========== ACCOUNT SYNC ENGINE ==========
+from tos.models.account_sync import (
+    AccountSync,
+)
+
+
+class AccountSyncEngine:
+
+    def run(
+        self,
+        state,
+        broker_balance,
+    ):
+
+        tos_balance = state.account.balance
+
+        difference = round(
+
+            broker_balance
+
+            - tos_balance,
+
+            2,
+
+        )
+
+        state.account.balance = broker_balance
+
+        state.account_sync = AccountSync(
+
+            broker_balance=round(
+                broker_balance,
+                2,
+            ),
+
+            tos_balance=round(
+                tos_balance,
+                2,
+            ),
+
+            difference=difference,
+
+            synchronized=abs(
+                difference
+            ) < 0.01,
+
+        )
+
+        return state
+
+========== PRE TRADE INSPECTION ENGINE ==========
+from datetime import datetime
+
+from tos.models.pre_trade_inspection import (
+    PreTradeInspection,
+)
+
+
+class PreTradeInspectionEngine:
+
+    MINIMUM_PAYOUT = 75.0
+
+    def run(
+
+        self,
+
+        state,
+
+        broker_balance: float,
+
+        payout_percent: float,
+
+        asset_available: bool,
+
+        market_open: bool,
+
+    ):
+
+        now = datetime.now()
+
+        entry = datetime.strptime(
+
+            state.signal.entry_time,
+
+            "%H:%M:%S",
+
+        )
+
+        target = now.replace(
+
+            hour=entry.hour,
+
+            minute=entry.minute,
+
+            second=entry.second,
+
+            microsecond=0,
+
+        )
+
+        seconds = max(
+
+            0,
+
+            int(
+                (target - now).total_seconds()
+            ),
+
+        )
+
+        exposure = state.position.total_exposure
+
+        approved = (
+
+            broker_balance >= exposure
+
+            and
+
+            payout_percent >= self.MINIMUM_PAYOUT
+
+            and
+
+            asset_available
+
+            and
+
+            market_open
+
+        )
+
+        if not asset_available:
+
+            reason = "Asset unavailable."
+
+        elif not market_open:
+
+            reason = "Market closed."
+
+        elif payout_percent < self.MINIMUM_PAYOUT:
+
+            reason = "Payout below minimum."
+
+        elif broker_balance < exposure:
+
+            reason = "Insufficient broker balance."
+
+        else:
+
+            reason = "READY"
+
+        state.inspection = PreTradeInspection(
+
+            broker_balance=round(
+                broker_balance,
+                2,
+            ),
+
+            payout_percent=round(
+                payout_percent,
+                2,
+            ),
+
+            asset_available=asset_available,
+
+            market_open=market_open,
+
+            seconds_to_entry=seconds,
+
+            approved=approved,
+
+            reason=reason,
+
+        )
+
+        return state
+
+========== PRODUCTION BROKER ADAPTER ==========
+from tos.models.broker_result import BrokerResult
+
+
+class ProductionBrokerAdapter:
+
+    def __init__(self, executor):
+
+        self._executor = executor
+
+    async def sync_balance(
+        self,
+        account_id: int,
+    ):
+
+        return await self._executor.sync_account_balance(
+            account_id,
+        )
+
+    async def execute(
+        self,
+        command,
+    ):
+
+        trade_id = await self._executor.execute_trade(
+
+            trade_id=command.account_id,
+
+            asset=command.pair,
+
+            direction=command.direction,
+
+            stake_amount=command.stake,
+
+            duration_seconds=command.duration_seconds,
+
+            trading_account_id=command.account_id,
+
+            redis_client=None,
+
+            target_time_str=command.entry_time,
+
+            current_step=0,
+
+            max_steps=0,
+
+            mtg_multiplier=command.multiplier,
+
+        )
+
+        return BrokerResult(
+
+            trade_id=trade_id,
+
+            status="SUBMITTED",
+
+            profit_loss=0.0,
+
+            martingale_level=0,
+
+        )
+
+========== BROKER ADAPTER ==========
+from tos.models.trade_command import TradeCommand
+
+
+class BrokerAdapter:
+
+    def execute(
+        self,
+        command: TradeCommand,
+    ):
+
+        print("=" * 80)
+        print("BROKER COMMAND")
+        print("=" * 80)
+
+        print(command)
+
+        print()
+
+        print("Broker integration will be connected here.")
+
+        return True
+
+========== ACCOUNT SYNC MODEL ==========
+from dataclasses import dataclass
+
+
+@dataclass(slots=True)
+class AccountSync:
+
+    broker_balance: float
+
+    tos_balance: float
+
+    difference: float
+
+    synchronized: bool
+
+========== PRE TRADE INSPECTION MODEL ==========
+from dataclasses import dataclass
+
+
+@dataclass(slots=True)
+class PreTradeInspection:
+
+    broker_balance: float
+
+    payout_percent: float
+
+    asset_available: bool
+
+    market_open: bool
+
+    seconds_to_entry: int
+
+    approved: bool
+
+    reason: str
+
+======================================================
+PRODUCTION INSPECTION AUDIT COMPLETE
+======================================================

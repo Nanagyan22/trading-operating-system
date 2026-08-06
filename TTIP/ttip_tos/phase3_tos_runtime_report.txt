@@ -1,0 +1,438 @@
+======================================================
+TTIP TOS - RUNTIME LOOP AUDIT
+======================================================
+
+========== RUNTIME LOOP ==========
+import sys
+from pathlib import Path
+
+analytics_root = (
+    Path(__file__).resolve().parents[2]
+    / "ttip_analytics"
+)
+
+if str(analytics_root) not in sys.path:
+    sys.path.insert(0, str(analytics_root))
+
+from analytics.models.session_probability import SessionProbability
+
+from tos.engines.final_decision_engine import FinalDecisionEngine
+from tos.models.broker_result import BrokerResult
+from tos.models.trade_cycle import TradeCycle
+from tos.services.trade_command_builder import TradeCommandBuilder
+from tos.simulation.broker_simulator import BrokerSimulator
+from tos.simulation.signal_generator import SignalGenerator
+from tos.simulation.simulated_inspection import SimulatedInspectionEngine
+from tos.simulation.trade_selector import TradeSelector
+
+
+class RuntimeLoop:
+
+    def run(
+        self,
+        history,
+        tos,
+        runtime,
+    ):
+
+        probability = SessionProbability(
+            session="SIM",
+            trades=1000,
+            direct_probability=49,
+            mg1_probability=24,
+            mg2_probability=13,
+            mg3_probability=8,
+            loss_probability=6,
+            average_mg=0.91,
+        )
+
+        generator = SignalGenerator()
+        broker = BrokerSimulator()
+        selector = TradeSelector()
+        inspection = SimulatedInspectionEngine()
+        final = FinalDecisionEngine()
+
+        cycles = []
+
+        for trade_number in range(
+            1,
+            runtime.session.expected_trades + 1,
+        ):
+
+            signal = generator.next_signal(
+                history,
+                trade_number,
+            )
+
+            runtime.account.balance = runtime.ledger.current_balance
+
+            state = tos.create_runtime_state(
+                runtime.account.balance,
+                signal,
+                runtime.ledger.recovery_debt,
+            )
+
+            state = tos.initialize(state)
+
+            state = tos.pipeline.run(state)
+
+            state = inspection.run(state)
+
+            state = final.run(state)
+
+            decision = selector.decide(state)
+
+            if not decision.trade:
+
+                cycles.append(
+                    TradeCycle(
+                        trade_number=trade_number,
+                        pair=signal.pair,
+                        direction=signal.direction,
+                        result="SKIPPED",
+                        profit_loss=0.0,
+                        balance=runtime.ledger.current_balance,
+                    )
+                )
+                continue
+
+            command = TradeCommandBuilder().build(state)
+
+            simulated = broker.execute(
+                probability,
+                command,
+            )
+
+            broker_result = BrokerResult(
+                trade_id=trade_number,
+                status=simulated.result,
+                profit_loss=simulated.profit_loss,
+                martingale_level=simulated.martingale_level,
+            )
+
+            runtime.ledger = tos.ledger.apply(
+                runtime.ledger,
+                broker_result,
+            )
+
+            cycles.append(
+                TradeCycle(
+                    trade_number=trade_number,
+                    pair=signal.pair,
+                    direction=signal.direction,
+                    result=broker_result.status,
+                    profit_loss=broker_result.profit_loss,
+                    balance=runtime.ledger.current_balance,
+                )
+            )
+
+        return cycles
+
+========== SIMULATION RUNNER ==========
+import sys
+from pathlib import Path
+
+analytics_root = (
+    Path(__file__).resolve().parents[2]
+    / "ttip_analytics"
+)
+
+if str(analytics_root) not in sys.path:
+    sys.path.insert(0, str(analytics_root))
+
+from analytics.models.session_probability import (
+    SessionProbability,
+)
+
+from tos.engines.broker_result_engine import (
+    BrokerResultEngine,
+)
+from tos.models.broker_result import (
+    BrokerResult,
+)
+from tos.models.simulation_result import (
+    SimulationResult,
+)
+from tos.services.trade_command_builder import (
+    TradeCommandBuilder,
+)
+from tos.simulation.broker_simulator import (
+    BrokerSimulator,
+)
+from tos.simulation.ledger_engine import (
+    SimulationLedgerEngine,
+)
+from tos.simulation.signal_generator import (
+    SignalGenerator,
+)
+
+
+class SimulationRunner:
+
+    def run(
+        self,
+        history,
+        tos,
+        state,
+        trades: int = 14,
+    ) -> SimulationResult:
+
+        probability = SessionProbability(
+
+            session="SIM",
+
+            trades=1000,
+
+            direct_probability=49,
+
+            mg1_probability=24,
+
+            mg2_probability=13,
+
+            mg3_probability=8,
+
+            loss_probability=6,
+
+            average_mg=0.91,
+
+        )
+
+        ledger_engine = SimulationLedgerEngine()
+
+        ledger = ledger_engine.initialize(
+            state.account.balance,
+        )
+
+        generator = SignalGenerator()
+
+        broker = BrokerSimulator()
+
+        broker_result_engine = BrokerResultEngine()
+
+        for trade_number in range(1, trades + 1):
+
+            signal = generator.next_signal(
+                history,
+                trade_number,
+            )
+
+            state.signal.pair = signal.pair
+            state.signal.direction = signal.direction
+            state.signal.session = signal.session
+            state.signal.live = signal.live
+
+            state.account.balance = ledger.current_balance
+            state.account.recovery_debt = ledger.recovery_debt
+
+            state = tos.initialize(state)
+            state = tos.pipeline.run(state)
+
+            command = TradeCommandBuilder().build(state)
+
+            simulated = broker.execute(
+                probability,
+                command,
+            )
+
+            result = BrokerResult(
+
+                trade_id=trade_number,
+
+                status=simulated.result,
+
+                profit_loss=simulated.profit_loss,
+
+                martingale_level=simulated.martingale_level,
+
+            )
+
+            ledger = ledger_engine.apply(
+                ledger,
+                result,
+            )
+
+            state = broker_result_engine.run(
+                state,
+                result,
+            )
+
+        return SimulationResult(
+
+            trades=ledger.trades,
+
+            wins=ledger.wins,
+
+            losses=ledger.losses,
+
+            ending_balance=round(
+                ledger.current_balance,
+                2,
+            ),
+
+            recovery_debt=round(
+                ledger.recovery_debt,
+                2,
+            ),
+
+            profitable=(
+                ledger.current_balance
+                > ledger.starting_balance
+            ),
+
+        )
+
+========== PRODUCTION BROKER ADAPTER ==========
+from tos.models.broker_result import BrokerResult
+
+
+class ProductionBrokerAdapter:
+
+    def __init__(self, executor):
+
+        self._executor = executor
+
+    async def sync_balance(
+        self,
+        account_id: int,
+    ):
+
+        return await self._executor.sync_account_balance(
+            account_id,
+        )
+
+    async def execute(
+        self,
+        command,
+    ):
+
+        trade_id = await self._executor.execute_trade(
+
+            trade_id=command.account_id,
+
+            asset=command.pair,
+
+            direction=command.direction,
+
+            stake_amount=command.stake,
+
+            duration_seconds=command.duration_seconds,
+
+            trading_account_id=command.account_id,
+
+            redis_client=None,
+
+            target_time_str=command.entry_time,
+
+            current_step=0,
+
+            max_steps=0,
+
+            mtg_multiplier=command.multiplier,
+
+        )
+
+        return BrokerResult(
+
+            trade_id=trade_id,
+
+            status="SUBMITTED",
+
+            profit_loss=0.0,
+
+            martingale_level=0,
+
+        )
+
+========== BROKER ADAPTER ==========
+from tos.models.trade_command import TradeCommand
+
+
+class BrokerAdapter:
+
+    def execute(
+        self,
+        command: TradeCommand,
+    ):
+
+        print("=" * 80)
+        print("BROKER COMMAND")
+        print("=" * 80)
+
+        print(command)
+
+        print()
+
+        print("Broker integration will be connected here.")
+
+        return True
+
+========== COCKPIT PUBLISHER ==========
+import json
+from dataclasses import asdict, is_dataclass
+from datetime import datetime, timezone
+
+import redis
+
+
+class CockpitPublisher:
+
+    REDIS_KEY = "ttip:cockpit:snapshot"
+
+    def __init__(
+        self,
+        host="127.0.0.1",
+        port=6379,
+        db=0,
+        password=None,
+    ):
+        self.redis = redis.Redis(
+            host=host,
+            port=port,
+            db=db,
+            password=password,
+            decode_responses=True,
+        )
+
+    def publish(self, state):
+
+        payload = {
+            "schema": "cockpit.v1",
+            "published_at": datetime.now(timezone.utc).isoformat(),
+            "status": "running",
+            "trading_state": self._convert(state),
+            "analytics_snapshot": self._convert(state.analytics_snapshot),
+            "decision_snapshot": self._convert(state.decision_snapshot),
+            "system": {
+                "telegram": "online",
+                "broker": "online",
+                "database": "online",
+                "redis": "online",
+                "analytics": "online",
+                "tos": "online",
+            },
+        }
+
+        self.redis.set(
+            self.REDIS_KEY,
+            json.dumps(payload, default=str),
+        )
+
+    def _convert(self, obj):
+
+        if obj is None:
+            return None
+
+        if is_dataclass(obj):
+            return asdict(obj)
+
+        if isinstance(obj, dict):
+            return obj
+
+        if hasattr(obj, "__dict__"):
+            return obj.__dict__
+
+        return obj
+
+======================================================
+RUNTIME AUDIT COMPLETE
+======================================================

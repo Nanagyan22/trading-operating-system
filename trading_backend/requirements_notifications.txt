@@ -1,5 +1,0 @@
-# --- Notifications (No Twilio - Using TxtConnect API) ---
-requests==2.31.0              # HTTP for TxtConnect SMS API
-aiosmtplib==3.0.1            # Async SMTP for emails
-email-validator==2.1.0       # Validate email addresses
-python-firebase==1.2         # Firebase (optional, for mobile push later)

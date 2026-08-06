@@ -1,0 +1,262 @@
+========================================================
+TTIP ETL -> ANALYTICS CONTRACT AUDIT
+========================================================
+
+===== ETL DATABASE CONFIG =====
+./etl_to_analytics.txt:===== ETL DATABASE CONFIG =====
+./audit_etl_to_analytics.sh:echo "===== ETL DATABASE CONFIG ====="
+./audit_etl_to_analytics.sh:grep -R "DATABASE" config.py storage database . 2>/dev/null || true
+
+===== ANALYTICS SQLITE REFERENCES =====
+../ttip_analytics/analytics/analytics_config.py:DATASET_VERSION = "history.db"
+../ttip_analytics/analytics/config.py:    / "history.db"
+
+===== ANALYTICS SQLITE CONNECTION =====
+../ttip_analytics/analytics/database/connection.py:    conn = sqlite3.connect(DATABASE_PATH)
+
+===== ANALYTICS REPOSITORIES =====
+../ttip_analytics/analytics/repositories/validation_repository.py
+../ttip_analytics/analytics/repositories/report_repository.py
+../ttip_analytics/analytics/repositories/base_repository.py
+../ttip_analytics/analytics/repositories/signal_repository.py
+../ttip_analytics/analytics/repositories/session_repository.py
+
+===== TRADE HISTORY REFERENCES =====
+../ttip_analytics/HANDOVER.md:TradeHistory
+../ttip_analytics/analytics/kpi/session_engine.py:from analytics.domain.trade_history import TradeHistory
+../ttip_analytics/analytics/kpi/session_engine.py:    def __init__(self, history: TradeHistory):
+../ttip_analytics/analytics/kpi/overall_engine.py:from analytics.domain.trade_history import TradeHistory
+../ttip_analytics/analytics/kpi/overall_engine.py:    def __init__(self, history: TradeHistory):
+../ttip_analytics/analytics/domain/trade_history.py:class TradeHistory:
+../ttip_analytics/analytics/pairs/engine.py:from analytics.domain.trade_history import TradeHistory
+../ttip_analytics/analytics/pairs/engine.py:    def __init__(self, history: TradeHistory):
+../ttip_analytics/analytics/time/engine.py:from analytics.domain.trade_history import TradeHistory
+../ttip_analytics/analytics/time/engine.py:    def __init__(self, history: TradeHistory):
+../ttip_analytics/analytics/knowledge/pairs/engine.py:from analytics.domain.trade_history import TradeHistory
+../ttip_analytics/analytics/knowledge/pairs/engine.py:    def __init__(self, history: TradeHistory):
+../ttip_analytics/analytics/knowledge/sessions/engine.py:from analytics.domain.trade_history import TradeHistory
+../ttip_analytics/analytics/knowledge/sessions/engine.py:    def __init__(self, history: TradeHistory):
+../ttip_analytics/analytics/knowledge/time/engine.py:from analytics.domain.trade_history import TradeHistory
+../ttip_analytics/analytics/knowledge/time/engine.py:    def __init__(self, history: TradeHistory):
+../ttip_analytics/analytics/knowledge/overall/engine.py:from analytics.domain.trade_history import TradeHistory
+../ttip_analytics/analytics/knowledge/overall/engine.py:    def __init__(self, history: TradeHistory):
+../ttip_analytics/analytics/services/analytics_builder.py:from analytics.domain.trade_history import TradeHistory
+../ttip_analytics/analytics/services/analytics_builder.py:    def __init__(self, history: TradeHistory):
+../ttip_analytics/analytics/services/trade_service.py:from analytics.domain.trade_history import TradeHistory
+../ttip_analytics/analytics/services/trade_service.py:    def history(self) -> TradeHistory:
+../ttip_analytics/analytics/services/trade_service.py:        return TradeHistory(
+../ttip_analytics/analytics/kpi/session_engine.py:from analytics.domain.trade_history import TradeHistory
+../ttip_analytics/analytics/kpi/overall_engine.py:from analytics.domain.trade_history import TradeHistory
+../ttip_analytics/analytics/pairs/engine.py:from analytics.domain.trade_history import TradeHistory
+../ttip_analytics/analytics/time/engine.py:from analytics.domain.trade_history import TradeHistory
+../ttip_analytics/analytics/knowledge/pairs/engine.py:from analytics.domain.trade_history import TradeHistory
+../ttip_analytics/analytics/knowledge/sessions/engine.py:from analytics.domain.trade_history import TradeHistory
+../ttip_analytics/analytics/knowledge/time/engine.py:from analytics.domain.trade_history import TradeHistory
+../ttip_analytics/analytics/knowledge/overall/engine.py:from analytics.domain.trade_history import TradeHistory
+../ttip_analytics/analytics/services/analytics_builder.py:from analytics.domain.trade_history import TradeHistory
+../ttip_analytics/analytics/services/trade_service.py:from analytics.domain.trade_history import TradeHistory
+
+===== SIGNAL REFERENCES =====
+../ttip_analytics/HANDOVER.md:signals
+../ttip_analytics/.venv/lib/python3.10/site-packages/pygments/lexers/perl.py:        'shift','sibling','sigil','sign','signal','signals','signature','sin',
+../ttip_analytics/.venv/lib/python3.10/site-packages/pygments/lexers/_scheme_builtins.py:    "restore-signals",
+../ttip_analytics/.venv/lib/python3.10/site-packages/pygments/lexers/blueprint.py:            # Properties and signals
+../ttip_analytics/.venv/lib/python3.10/site-packages/pygments/lexers/python.py:            # The optional ^C allows us to catch keyboard interrupt signals.
+../ttip_analytics/.venv/lib/python3.10/site-packages/pygments/lexers/_php_builtins.py:           'pcntl_async_signals',
+../ttip_analytics/.venv/lib/python3.10/site-packages/black/nodes.py:    `complex_subscript` signals whether the given leaf is part of a subscription
+../ttip_analytics/.venv/lib/python3.10/site-packages/click/exceptions.py:    """An internal exception that signals a usage error.  This typically
+../ttip_analytics/.venv/lib/python3.10/site-packages/click/exceptions.py:    """An internal signalling exception that signals Click to abort."""
+../ttip_analytics/.venv/lib/python3.10/site-packages/blackd/__init__.py:            handle_signals=True,
+../ttip_analytics/.venv/lib/python3.10/site-packages/pip/_vendor/pygments/lexers/python.py:            # The optional ^C allows us to catch keyboard interrupt signals.
+../ttip_analytics/.venv/lib/python3.10/site-packages/pip/_vendor/urllib3/util/wait.py:    # marking the socket writable. Windows, though, signals success by marked
+../ttip_analytics/.venv/lib64/python3.10/site-packages/pygments/lexers/perl.py:        'shift','sibling','sigil','sign','signal','signals','signature','sin',
+../ttip_analytics/.venv/lib64/python3.10/site-packages/pygments/lexers/_scheme_builtins.py:    "restore-signals",
+../ttip_analytics/.venv/lib64/python3.10/site-packages/pygments/lexers/blueprint.py:            # Properties and signals
+../ttip_analytics/.venv/lib64/python3.10/site-packages/pygments/lexers/python.py:            # The optional ^C allows us to catch keyboard interrupt signals.
+../ttip_analytics/.venv/lib64/python3.10/site-packages/pygments/lexers/_php_builtins.py:           'pcntl_async_signals',
+../ttip_analytics/.venv/lib64/python3.10/site-packages/black/nodes.py:    `complex_subscript` signals whether the given leaf is part of a subscription
+../ttip_analytics/.venv/lib64/python3.10/site-packages/click/exceptions.py:    """An internal exception that signals a usage error.  This typically
+../ttip_analytics/.venv/lib64/python3.10/site-packages/click/exceptions.py:    """An internal signalling exception that signals Click to abort."""
+../ttip_analytics/.venv/lib64/python3.10/site-packages/blackd/__init__.py:            handle_signals=True,
+../ttip_analytics/.venv/lib64/python3.10/site-packages/pip/_vendor/pygments/lexers/python.py:            # The optional ^C allows us to catch keyboard interrupt signals.
+../ttip_analytics/.venv/lib64/python3.10/site-packages/pip/_vendor/urllib3/util/wait.py:    # marking the socket writable. Windows, though, signals success by marked
+../ttip_analytics/analytics/repositories/signal_repository.py:            FROM signals
+../ttip_analytics/analytics/repositories/signal_repository.py:            FROM signals
+../ttip_analytics/analytics/repositories/signal_repository.py:        return self.count("signals")
+../ttip_analytics/analytics/services/analytics_builder.py:            total_signals=overall.total_trades,
+../ttip_analytics/analytics/services/trade_service.py:            FROM signals s
+../ttip_analytics/analytics/models/report_metadata.py:    total_signals: int
+
+===== SESSION REFERENCES =====
+../ttip_analytics/test_monte_carlo_v2.py:print(f"Profitable Sessions  : {result.profitable_sessions}")
+../ttip_analytics/test_monte_carlo_v2.py:print(f"Losing Sessions      : {result.losing_sessions}")
+../ttip_analytics/.venv/lib/python3.10/site-packages/pygments/lexers/julia.py:    For Julia console sessions. Modeled after MatlabSessionLexer.
+../ttip_analytics/.venv/lib/python3.10/site-packages/pygments/lexers/textfmts.py:    Lexer for HTTP sessions.
+../ttip_analytics/.venv/lib/python3.10/site-packages/pygments/lexers/sql.py:    Lexers for various SQL dialects and related interactive sessions.
+../ttip_analytics/.venv/lib/python3.10/site-packages/pygments/lexers/sql.py:    Lexer for psql sessions.
+../ttip_analytics/.venv/lib/python3.10/site-packages/pygments/lexers/sql.py:    Lexer for example sessions using sqlite3.
+../ttip_analytics/.venv/lib/python3.10/site-packages/pygments/lexers/_lasso_builtins.py:        'dosessions',
+../ttip_analytics/.venv/lib/python3.10/site-packages/pygments/lexers/_lasso_builtins.py:        'sessionsdump',
+../ttip_analytics/.venv/lib/python3.10/site-packages/pygments/lexers/_lasso_builtins.py:        'sessionsmap',
+../ttip_analytics/.venv/lib/python3.10/site-packages/pygments/lexers/_lasso_builtins.py:        'validatesessionstable',
+../ttip_analytics/.venv/lib/python3.10/site-packages/pygments/lexers/matlab.py:    For Matlab sessions.  Modeled after PythonConsoleLexer.
+../ttip_analytics/.venv/lib/python3.10/site-packages/pygments/lexers/shell.py:    Base lexer for shell sessions.
+../ttip_analytics/.venv/lib/python3.10/site-packages/pygments/lexers/shell.py:    Lexer for Bash shell sessions, i.e. command lines, including a
+../ttip_analytics/.venv/lib/python3.10/site-packages/pygments/lexers/shell.py:    Lexer for MS DOS shell sessions, i.e. command lines, including a
+../ttip_analytics/.venv/lib/python3.10/site-packages/pygments/lexers/shell.py:    Lexer for Tcsh sessions, i.e. command lines, including a
+../ttip_analytics/.venv/lib/python3.10/site-packages/pygments/lexers/shell.py:    Lexer for PowerShell sessions, i.e. command lines, including a
+../ttip_analytics/.venv/lib/python3.10/site-packages/pygments/lexers/erlang.py:    Shell sessions in erl (for Erlang code).
+../ttip_analytics/.venv/lib/python3.10/site-packages/pygments/lexers/algebra.py:    For GAP console sessions. Modeled after JuliaConsoleLexer.
+../ttip_analytics/.venv/lib/python3.10/site-packages/pygments/lexers/lisp.py:        'net-sessions', 'new', 'nil?', 'nil', 'normal', 'not', 'now', 'nper',
+../ttip_analytics/.venv/lib/python3.10/site-packages/pip-22.0.2.dist-info/RECORD:pip/_vendor/requests/__pycache__/sessions.cpython-310.pyc,,
+../ttip_analytics/.venv/lib/python3.10/site-packages/pip-22.0.2.dist-info/RECORD:pip/_vendor/requests/sessions.py,sha256=HiFx6LQ-pINGxzmdfKbU3C5o_-NF1OViwFoWKjSILG4,30028
+../ttip_analytics/.venv/lib/python3.10/site-packages/pip/_internal/utils/inject_securetransport.py:sessions (or whatever) are created after injecting SecureTransport.
+../ttip_analytics/.venv/lib/python3.10/site-packages/pip/_vendor/requests/cookies.py:    This is the CookieJar we create by default for requests and sessions that
+../ttip_analytics/.venv/lib/python3.10/site-packages/pip/_vendor/requests/api.py:from . import sessions
+../ttip_analytics/.venv/lib/python3.10/site-packages/pip/_vendor/requests/api.py:    with sessions.Session() as session:
+../ttip_analytics/.venv/lib/python3.10/site-packages/pip/_vendor/requests/__init__.py:from .sessions import session, Session
+../ttip_analytics/.venv/lib/python3.10/site-packages/pip/_vendor/requests/sessions.py:requests.sessions
+../ttip_analytics/.venv/lib/python3.10/site-packages/pip/_vendor/requests/sessions.py:        backwards compatibility. New code should use :class:`~requests.sessions.Session`
+../ttip_analytics/.venv/lib/python3.10/site-packages/pip/_vendor/requests/adapters.py:    Provides a general-case interface for Requests sessions to contact HTTP and
+../ttip_analytics/.venv/lib/python3.10/site-packages/_pytest/main.py:            config.hook.pytest_sessionstart(session=session)
+../ttip_analytics/.venv/lib/python3.10/site-packages/_pytest/main.py:    # Set on the session by runner.pytest_sessionstart.
+../ttip_analytics/.venv/lib/python3.10/site-packages/_pytest/main.py:    # Set on the session by fixtures.pytest_sessionstart.
+../ttip_analytics/.venv/lib/python3.10/site-packages/_pytest/stepwise.py:    def pytest_sessionstart(self, session: Session) -> None:
+../ttip_analytics/.venv/lib/python3.10/site-packages/_pytest/fixtures.py:def pytest_sessionstart(session: Session) -> None:
+../ttip_analytics/.venv/lib/python3.10/site-packages/_pytest/hookspec.py:def pytest_sessionstart(session: Session) -> None:
+../ttip_analytics/.venv/lib/python3.10/site-packages/_pytest/logging.py:    def pytest_sessionstart(self) -> Generator[None]:
+../ttip_analytics/.venv/lib/python3.10/site-packages/_pytest/logging.py:        self.log_cli_handler.set_when("sessionstart")
+../ttip_analytics/.venv/lib/python3.10/site-packages/_pytest/cacheprovider.py:        sessions.
+../ttip_analytics/.venv/lib/python3.10/site-packages/_pytest/cacheprovider.py:    """Return a cache object that can persist state between testing sessions.
+../ttip_analytics/.venv/lib/python3.10/site-packages/_pytest/junitxml.py:    def pytest_sessionstart(self) -> None:
+../ttip_analytics/.venv/lib/python3.10/site-packages/_pytest/runner.py:def pytest_sessionstart(session: Session) -> None:
+../ttip_analytics/.venv/lib/python3.10/site-packages/_pytest/terminal.py:    def pytest_sessionstart(self, session: Session) -> None:
+../ttip_analytics/.venv/lib/python3.10/site-packages/_pytest/terminal.py:    def pytest_sessionstart(self, session: Session) -> None:
+../ttip_analytics/.venv/lib/python3.10/site-packages/_pytest/pytester.py:        config.hook.pytest_sessionstart(session=session)
+../ttip_analytics/.venv/lib/python3.10/site-packages/_pytest/pytester.py:        config.hook.pytest_sessionstart(session=session)
+../ttip_analytics/.venv/lib/python3.10/site-packages/_pytest/pathlib.py:        The number of sessions to retain the directory.
+../ttip_analytics/.venv/lib/python3.10/site-packages/_pytest/tmpdir.py:        help="How many sessions should we keep the `tmp_path` directories, according to `tmp_path_retention_policy`.",
+../ttip_analytics/.venv/lib64/python3.10/site-packages/pygments/lexers/julia.py:    For Julia console sessions. Modeled after MatlabSessionLexer.
+../ttip_analytics/.venv/lib64/python3.10/site-packages/pygments/lexers/textfmts.py:    Lexer for HTTP sessions.
+../ttip_analytics/.venv/lib64/python3.10/site-packages/pygments/lexers/sql.py:    Lexers for various SQL dialects and related interactive sessions.
+../ttip_analytics/.venv/lib64/python3.10/site-packages/pygments/lexers/sql.py:    Lexer for psql sessions.
+../ttip_analytics/.venv/lib64/python3.10/site-packages/pygments/lexers/sql.py:    Lexer for example sessions using sqlite3.
+../ttip_analytics/.venv/lib64/python3.10/site-packages/pygments/lexers/_lasso_builtins.py:        'dosessions',
+../ttip_analytics/.venv/lib64/python3.10/site-packages/pygments/lexers/_lasso_builtins.py:        'sessionsdump',
+../ttip_analytics/.venv/lib64/python3.10/site-packages/pygments/lexers/_lasso_builtins.py:        'sessionsmap',
+../ttip_analytics/.venv/lib64/python3.10/site-packages/pygments/lexers/_lasso_builtins.py:        'validatesessionstable',
+../ttip_analytics/.venv/lib64/python3.10/site-packages/pygments/lexers/matlab.py:    For Matlab sessions.  Modeled after PythonConsoleLexer.
+../ttip_analytics/.venv/lib64/python3.10/site-packages/pygments/lexers/shell.py:    Base lexer for shell sessions.
+../ttip_analytics/.venv/lib64/python3.10/site-packages/pygments/lexers/shell.py:    Lexer for Bash shell sessions, i.e. command lines, including a
+../ttip_analytics/.venv/lib64/python3.10/site-packages/pygments/lexers/shell.py:    Lexer for MS DOS shell sessions, i.e. command lines, including a
+../ttip_analytics/.venv/lib64/python3.10/site-packages/pygments/lexers/shell.py:    Lexer for Tcsh sessions, i.e. command lines, including a
+../ttip_analytics/.venv/lib64/python3.10/site-packages/pygments/lexers/shell.py:    Lexer for PowerShell sessions, i.e. command lines, including a
+../ttip_analytics/.venv/lib64/python3.10/site-packages/pygments/lexers/erlang.py:    Shell sessions in erl (for Erlang code).
+../ttip_analytics/.venv/lib64/python3.10/site-packages/pygments/lexers/algebra.py:    For GAP console sessions. Modeled after JuliaConsoleLexer.
+../ttip_analytics/.venv/lib64/python3.10/site-packages/pygments/lexers/lisp.py:        'net-sessions', 'new', 'nil?', 'nil', 'normal', 'not', 'now', 'nper',
+../ttip_analytics/.venv/lib64/python3.10/site-packages/pip-22.0.2.dist-info/RECORD:pip/_vendor/requests/__pycache__/sessions.cpython-310.pyc,,
+../ttip_analytics/.venv/lib64/python3.10/site-packages/pip-22.0.2.dist-info/RECORD:pip/_vendor/requests/sessions.py,sha256=HiFx6LQ-pINGxzmdfKbU3C5o_-NF1OViwFoWKjSILG4,30028
+../ttip_analytics/.venv/lib64/python3.10/site-packages/pip/_internal/utils/inject_securetransport.py:sessions (or whatever) are created after injecting SecureTransport.
+../ttip_analytics/.venv/lib64/python3.10/site-packages/pip/_vendor/requests/cookies.py:    This is the CookieJar we create by default for requests and sessions that
+../ttip_analytics/.venv/lib64/python3.10/site-packages/pip/_vendor/requests/api.py:from . import sessions
+../ttip_analytics/.venv/lib64/python3.10/site-packages/pip/_vendor/requests/api.py:    with sessions.Session() as session:
+../ttip_analytics/.venv/lib64/python3.10/site-packages/pip/_vendor/requests/__init__.py:from .sessions import session, Session
+../ttip_analytics/.venv/lib64/python3.10/site-packages/pip/_vendor/requests/sessions.py:requests.sessions
+../ttip_analytics/.venv/lib64/python3.10/site-packages/pip/_vendor/requests/sessions.py:        backwards compatibility. New code should use :class:`~requests.sessions.Session`
+../ttip_analytics/.venv/lib64/python3.10/site-packages/pip/_vendor/requests/adapters.py:    Provides a general-case interface for Requests sessions to contact HTTP and
+../ttip_analytics/.venv/lib64/python3.10/site-packages/_pytest/main.py:            config.hook.pytest_sessionstart(session=session)
+../ttip_analytics/.venv/lib64/python3.10/site-packages/_pytest/main.py:    # Set on the session by runner.pytest_sessionstart.
+../ttip_analytics/.venv/lib64/python3.10/site-packages/_pytest/main.py:    # Set on the session by fixtures.pytest_sessionstart.
+../ttip_analytics/.venv/lib64/python3.10/site-packages/_pytest/stepwise.py:    def pytest_sessionstart(self, session: Session) -> None:
+../ttip_analytics/.venv/lib64/python3.10/site-packages/_pytest/fixtures.py:def pytest_sessionstart(session: Session) -> None:
+../ttip_analytics/.venv/lib64/python3.10/site-packages/_pytest/hookspec.py:def pytest_sessionstart(session: Session) -> None:
+../ttip_analytics/.venv/lib64/python3.10/site-packages/_pytest/logging.py:    def pytest_sessionstart(self) -> Generator[None]:
+../ttip_analytics/.venv/lib64/python3.10/site-packages/_pytest/logging.py:        self.log_cli_handler.set_when("sessionstart")
+../ttip_analytics/.venv/lib64/python3.10/site-packages/_pytest/cacheprovider.py:        sessions.
+../ttip_analytics/.venv/lib64/python3.10/site-packages/_pytest/cacheprovider.py:    """Return a cache object that can persist state between testing sessions.
+../ttip_analytics/.venv/lib64/python3.10/site-packages/_pytest/junitxml.py:    def pytest_sessionstart(self) -> None:
+../ttip_analytics/.venv/lib64/python3.10/site-packages/_pytest/runner.py:def pytest_sessionstart(session: Session) -> None:
+../ttip_analytics/.venv/lib64/python3.10/site-packages/_pytest/terminal.py:    def pytest_sessionstart(self, session: Session) -> None:
+../ttip_analytics/.venv/lib64/python3.10/site-packages/_pytest/terminal.py:    def pytest_sessionstart(self, session: Session) -> None:
+../ttip_analytics/.venv/lib64/python3.10/site-packages/_pytest/pytester.py:        config.hook.pytest_sessionstart(session=session)
+../ttip_analytics/.venv/lib64/python3.10/site-packages/_pytest/pytester.py:        config.hook.pytest_sessionstart(session=session)
+../ttip_analytics/.venv/lib64/python3.10/site-packages/_pytest/pathlib.py:        The number of sessions to retain the directory.
+../ttip_analytics/.venv/lib64/python3.10/site-packages/_pytest/tmpdir.py:        help="How many sessions should we keep the `tmp_path` directories, according to `tmp_path_retention_policy`.",
+../ttip_analytics/analytics/kpi/session_engine.py:        for session in self.history.sessions():
+../ttip_analytics/analytics/domain/trade_history.py:    def sessions(self):
+../ttip_analytics/analytics/questions/engine.py:from analytics.knowledge.sessions.engine import SessionKnowledge
+../ttip_analytics/analytics/questions/engine.py:        self._sessions = SessionKnowledge(history).build()
+../ttip_analytics/analytics/questions/engine.py:        self._mg_sessions = SessionMartingaleKnowledge().build(history)
+../ttip_analytics/analytics/questions/engine.py:        return self._sessions[0]
+../ttip_analytics/analytics/questions/engine.py:        return self._sessions[-1]
+../ttip_analytics/analytics/questions/engine.py:            self._mg_sessions,
+../ttip_analytics/analytics/questions/engine.py:            self._mg_sessions,
+../ttip_analytics/analytics/questions/context_engine.py:from analytics.knowledge.sessions.engine import SessionKnowledge
+../ttip_analytics/analytics/questions/context_engine.py:        self._sessions = SessionKnowledge(history).build()
+../ttip_analytics/analytics/questions/context_engine.py:        for item in self._sessions:
+../ttip_analytics/analytics/insights/engine.py:        if report.sessions:
+../ttip_analytics/analytics/insights/engine.py:            best = report.sessions[0]
+../ttip_analytics/analytics/insights/engine.py:                    source="knowledge.sessions",
+../ttip_analytics/analytics/research/engine.py:        sessions = SessionMartingaleKnowledge().build(history)
+../ttip_analytics/analytics/research/engine.py:        if sessions:
+../ttip_analytics/analytics/research/engine.py:            lowest = sessions[0]
+../ttip_analytics/analytics/research/engine.py:            highest = sessions[-1]
+../ttip_analytics/analytics/simulation/monte_carlo_v2.py:        sessions = [
+../ttip_analytics/analytics/simulation/monte_carlo_v2.py:            for s in sessions
+../ttip_analytics/analytics/simulation/monte_carlo_v2.py:            profitable_sessions=profitable,
+../ttip_analytics/analytics/simulation/monte_carlo_v2.py:            losing_sessions=losing,
+../ttip_analytics/analytics/simulation/monte_carlo_v2.py:                    for s in sessions
+../ttip_analytics/analytics/simulation/monte_carlo_v2.py:                    for s in sessions
+../ttip_analytics/analytics/repositories/session_repository.py:            FROM sessions
+../ttip_analytics/analytics/repositories/session_repository.py:        return self.count("sessions")
+../ttip_analytics/analytics/probability/session_engine.py:        for session in history.sessions():
+../ttip_analytics/analytics/probability/core/builder.py:            sessions=SessionProbabilityEngine().build(history),
+../ttip_analytics/analytics/scoring/pressure_score.py:            p.sessions_with_m3 / p.sessions
+../ttip_analytics/analytics/scoring/pressure_score.py:            profile.sessions_with_m3 / profile.sessions,
+../ttip_analytics/analytics/knowledge/sessions/engine.py:        for session in self._history.sessions():
+../ttip_analytics/analytics/knowledge/martingale/session_position_engine.py:        sessions = defaultdict(list)
+../ttip_analytics/analytics/knowledge/martingale/session_position_engine.py:            sessions[trade.session_uuid].append(trade)
+../ttip_analytics/analytics/knowledge/martingale/session_position_engine.py:        for session in sessions.values():
+../ttip_analytics/analytics/knowledge/martingale/session_engine.py:        for session in history.sessions():
+../ttip_analytics/analytics/knowledge/pressure/session_engine.py:        for session_name, sessions in grouped.items():
+../ttip_analytics/analytics/knowledge/pressure/session_engine.py:            for trades in sessions.values():
+../ttip_analytics/analytics/knowledge/pressure/session_engine.py:                        total_avg / len(sessions),
+../ttip_analytics/analytics/knowledge/pressure/session_engine.py:                        total_m3 / len(sessions),
+../ttip_analytics/analytics/knowledge/pressure/session_engine.py:                    sessions=len(sessions),
+../ttip_analytics/analytics/knowledge/pressure/session_engine.py:                    sessions_with_m3=with_m3,
+../ttip_analytics/analytics/knowledge/pressure/session_engine.py:                    sessions_without_m3=without_m3,
+../ttip_analytics/analytics/knowledge/pressure/engine.py:        sessions_without_m3 = 0
+../ttip_analytics/analytics/knowledge/pressure/engine.py:        sessions_with_m3 = 0
+../ttip_analytics/analytics/knowledge/pressure/engine.py:                sessions_without_m3 += 1
+../ttip_analytics/analytics/knowledge/pressure/engine.py:                sessions_with_m3 += 1
+../ttip_analytics/analytics/knowledge/pressure/engine.py:            sessions=session_count,
+../ttip_analytics/analytics/knowledge/pressure/engine.py:            sessions_without_m3=sessions_without_m3,
+../ttip_analytics/analytics/knowledge/pressure/engine.py:            sessions_with_m3=sessions_with_m3,
+../ttip_analytics/analytics/services/analytics_builder.py:from analytics.knowledge.sessions.engine import SessionKnowledge
+../ttip_analytics/analytics/services/analytics_builder.py:        sessions = SessionKnowledge(self._history).build()
+../ttip_analytics/analytics/services/analytics_builder.py:            total_sessions=len(sessions),
+../ttip_analytics/analytics/services/analytics_builder.py:            sessions=sessions,
+../ttip_analytics/analytics/services/analytics_builder.py:            sessions=report.sessions,
+../ttip_analytics/analytics/services/analytics_builder.py:            sessions=report.sessions,
+../ttip_analytics/analytics/models/monte_carlo_v2.py:    profitable_sessions: int
+../ttip_analytics/analytics/models/monte_carlo_v2.py:    losing_sessions: int
+../ttip_analytics/analytics/models/session_pressure_profile.py:    sessions: int
+../ttip_analytics/analytics/models/session_pressure_profile.py:    sessions_with_m3: int
+../ttip_analytics/analytics/models/session_pressure_profile.py:    sessions_without_m3: int
+../ttip_analytics/analytics/models/pressure_profile.py:    sessions: int
+../ttip_analytics/analytics/models/pressure_profile.py:    sessions_without_m3: int
+../ttip_analytics/analytics/models/pressure_profile.py:    sessions_with_m3: int
+../ttip_analytics/analytics/models/probability_report.py:    sessions: list[SessionProbability]
+../ttip_analytics/analytics/models/analytics_report.py:    sessions: list[SessionKPI]
+../ttip_analytics/analytics/models/report_metadata.py:    total_sessions: int
+../ttip_analytics/analytics/context_scanner/engine.py:                for session in history.sessions():
+
+===== REPORT REFERENCES =====
+../ttip_analytics/HANDOVER.md:report_trades
+../ttip_analytics/analytics/services/trade_service.py:            INNER JOIN report_trades rt
+
+===== TRADE MODEL =====
+../ttip_analytics/analytics/models/trade.py
+
+===== TRADE HISTORY MODEL =====
+../ttip_analytics/analytics/domain/trade_history.py

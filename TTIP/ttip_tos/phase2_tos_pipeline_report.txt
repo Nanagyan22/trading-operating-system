@@ -1,0 +1,437 @@
+======================================================
+TTIP TOS - PIPELINE EXECUTION AUDIT
+======================================================
+
+========== FINAL DECISION ENGINE ==========
+from tos.models.final_decision import FinalDecision
+
+
+class FinalDecisionEngine:
+
+    MINIMUM_SCORE = 80.0
+
+    def run(self, state):
+
+        score = state.decision_snapshot.decision_score
+
+        approved = True
+
+        reason = "APPROVED"
+
+        if score < self.MINIMUM_SCORE:
+
+            approved = False
+
+            reason = "Decision score below threshold."
+
+        elif not state.capital.safe_to_trade:
+
+            approved = False
+
+            reason = "Capital protection active."
+
+        elif not state.inspection.approved:
+
+            approved = False
+
+            reason = state.inspection.reason
+
+        elif not state.worst_case.survivable:
+
+            approved = False
+
+            reason = "Worst-case capital failed."
+
+        elif not state.eligibility.eligible:
+
+            approved = False
+
+            reason = state.eligibility.reason
+
+        state.final_decision = FinalDecision(
+
+            approved=approved,
+
+            score=score,
+
+            reason=reason,
+
+        )
+
+        return state
+
+========== OPPORTUNITY ENGINE ==========
+from tos.models.opportunity_plan import (
+    OpportunityPlan,
+)
+
+
+class OpportunityEngine:
+
+    def run(self, state):
+
+        score = (
+            state.decision_snapshot.decision_score
+        )
+
+        if score >= 95:
+
+            level = "EXCEPTIONAL"
+
+            attack = True
+
+        elif score >= 90:
+
+            level = "HIGH"
+
+            attack = False
+
+        elif score >= 80:
+
+            level = "GOOD"
+
+            attack = False
+
+        elif score >= 70:
+
+            level = "MODERATE"
+
+            attack = False
+
+        else:
+
+            level = "LOW"
+
+            attack = False
+
+        state.opportunity = OpportunityPlan(
+
+            score=score,
+
+            level=level,
+
+            attack=attack,
+
+            explanation=(
+                "Opportunity derived from "
+                "Decision Intelligence."
+            ),
+
+        )
+
+        return state
+
+========== ATTACK ENGINE ==========
+from tos.models.attack_plan import AttackPlan
+
+
+class AttackEngine:
+
+    def run(self, state):
+
+        score = state.decision_snapshot.decision_score
+
+        debt = state.account.recovery_debt
+
+        if debt > 0:
+
+            mode = "RECOVERY"
+            factor = 0.80
+            reason = "Recovery debt active."
+
+        elif score >= 95:
+
+            mode = "ATTACK"
+            factor = 1.30
+            reason = "Exceptional opportunity."
+
+        elif score >= 90:
+
+            mode = "NORMAL"
+            factor = 1.00
+            reason = "Strong opportunity."
+
+        elif score >= 80:
+
+            mode = "CAUTIOUS"
+            factor = 0.75
+            reason = "Moderate opportunity."
+
+        else:
+
+            mode = "DEFENSIVE"
+            factor = 0.50
+            reason = "Capital protection."
+
+        state.attack = AttackPlan(
+
+            mode=mode,
+
+            attack_factor=factor,
+
+            reason=reason,
+
+        )
+
+        return state
+
+========== AUDIT ENGINE ==========
+from datetime import datetime
+
+from tos.models.audit_log import AuditLog
+from tos.models.audit_record import AuditRecord
+
+
+class AuditEngine:
+
+    def run(self, state):
+
+        if not hasattr(state, "audit") or state.audit is None:
+
+            state.audit = AuditLog()
+
+        state.audit.records.append(
+
+            AuditRecord(
+
+                timestamp=datetime.utcnow().isoformat(),
+
+                pair=state.signal.pair,
+
+                direction=state.signal.direction,
+
+                probability=state.decision_snapshot.final_probability,
+
+                decision_score=state.decision_snapshot.decision_score,
+
+                strategy=state.strategy.mode,
+
+                risk_level=state.decision_snapshot.risk_level,
+
+                stake=state.position.m0,
+
+                approved=state.final_decision.approved,
+
+                reason=state.final_decision.reason,
+
+            )
+
+        )
+
+        return state
+
+========== TIMELINE ENGINE ==========
+from datetime import datetime
+
+from tos.models.timeline import Timeline
+from tos.models.timeline_event import TimelineEvent
+
+
+class TimelineEngine:
+
+    def append(
+        self,
+        state,
+        event: str,
+        details: str,
+    ):
+
+        if state.timeline is None:
+
+            state.timeline = Timeline()
+
+        state.timeline.events.append(
+
+            TimelineEvent(
+
+                timestamp=datetime.utcnow().isoformat(),
+
+                event=event,
+
+                details=details,
+
+            )
+
+        )
+
+        return state
+
+========== BROKER RESULT ENGINE ==========
+class BrokerResultEngine:
+
+    def run(
+        self,
+        state,
+        result,
+    ):
+
+        state.progress.trades_completed += 1
+
+        if result.status == "WON":
+
+            state.progress.wins += 1
+
+            state.account.balance += result.profit_loss
+
+            state.account.recovery_debt = max(
+
+                0.0,
+
+                state.account.recovery_debt
+                - result.profit_loss,
+
+            )
+
+        elif result.status == "LOST":
+
+            state.progress.losses += 1
+
+            state.account.balance += result.profit_loss
+
+            state.account.recovery_debt += abs(
+                result.profit_loss
+            )
+
+        return state
+
+========== PRE TRADE INSPECTION ==========
+from datetime import datetime
+
+from tos.models.pre_trade_inspection import (
+    PreTradeInspection,
+)
+
+
+class PreTradeInspectionEngine:
+
+    MINIMUM_PAYOUT = 75.0
+
+    def run(
+
+        self,
+
+        state,
+
+        broker_balance: float,
+
+        payout_percent: float,
+
+        asset_available: bool,
+
+        market_open: bool,
+
+    ):
+
+        now = datetime.now()
+
+        entry = datetime.strptime(
+
+            state.signal.entry_time,
+
+            "%H:%M:%S",
+
+        )
+
+        target = now.replace(
+
+            hour=entry.hour,
+
+            minute=entry.minute,
+
+            second=entry.second,
+
+            microsecond=0,
+
+        )
+
+        seconds = max(
+
+            0,
+
+            int(
+                (target - now).total_seconds()
+            ),
+
+        )
+
+        exposure = state.position.total_exposure
+
+        approved = (
+
+            broker_balance >= exposure
+
+            and
+
+            payout_percent >= self.MINIMUM_PAYOUT
+
+            and
+
+            asset_available
+
+            and
+
+            market_open
+
+        )
+
+        if not asset_available:
+
+            reason = "Asset unavailable."
+
+        elif not market_open:
+
+            reason = "Market closed."
+
+        elif payout_percent < self.MINIMUM_PAYOUT:
+
+            reason = "Payout below minimum."
+
+        elif broker_balance < exposure:
+
+            reason = "Insufficient broker balance."
+
+        else:
+
+            reason = "READY"
+
+        state.inspection = PreTradeInspection(
+
+            broker_balance=round(
+                broker_balance,
+                2,
+            ),
+
+            payout_percent=round(
+                payout_percent,
+                2,
+            ),
+
+            asset_available=asset_available,
+
+            market_open=market_open,
+
+            seconds_to_entry=seconds,
+
+            approved=approved,
+
+            reason=reason,
+
+        )
+
+        return state
+
+========== IMPORT GRAPH ==========
+tos/engines/final_decision_engine.py:class FinalDecisionEngine:
+tos/simulation/runtime_loop.py:from tos.engines.final_decision_engine import FinalDecisionEngine
+tos/simulation/runtime_loop.py:        final = FinalDecisionEngine()
+tos/engines/attack_engine.py:class AttackEngine:
+tos/engines/opportunity_engine.py:class OpportunityEngine:
+tos/engines/timeline_engine.py:class TimelineEngine:
+tos/engines/audit_engine.py:class AuditEngine:
+tos/engines/broker_result_engine.py:class BrokerResultEngine:
+tos/simulation/simulation_runner.py:    BrokerResultEngine,
+tos/simulation/simulation_runner.py:        broker_result_engine = BrokerResultEngine()
+
+======================================================
+PIPELINE AUDIT COMPLETE
+======================================================

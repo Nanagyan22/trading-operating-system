@@ -1,0 +1,615 @@
+======================================================
+TTIP TOS - PHASE 1 FOUNDATION AUDIT
+======================================================
+
+========== DIRECTORY ==========
+tos
+├── bootstrap
+│   ├── analytics.py
+│   ├── __init__.py
+│   └── __pycache__
+├── broker
+│   ├── broker_adapter.py
+│   ├── __init__.py
+│   └── __pycache__
+├── config
+│   ├── __init__.py
+│   ├── __pycache__
+│   └── settings.py
+├── engines
+│   ├── account_engine.py
+│   ├── account_sync_engine.py
+│   ├── adaptive_position_engine.py
+│   ├── adaptive_recovery_engine.py
+│   ├── attack_engine.py
+│   ├── audit_engine.py
+│   ├── broker_result_engine.py
+│   ├── capital_protection_engine.py
+│   ├── carry_forward_engine.py
+│   ├── dynamic_martingale_engine.py
+│   ├── execution_strategy_engine.py
+│   ├── final_decision_engine.py
+│   ├── __init__.py
+│   ├── mission_engine.py
+│   ├── multiplier_engine.py
+│   ├── opportunity_engine.py
+│   ├── position_engine.py
+│   ├── pre_trade_inspection_engine.py
+│   ├── __pycache__
+│   ├── recovery_allocation_engine.py
+│   ├── recovery_debt_engine.py
+│   ├── recovery_plan_engine.py
+│   ├── reserve_engine.py
+│   ├── session_budget_engine.py
+│   ├── session_forecast_engine.py
+│   ├── session_objective_engine.py
+│   ├── session_planning_engine.py
+│   ├── session_progress_engine.py
+│   ├── session_settlement_engine.py
+│   ├── strategy_engine.py
+│   ├── timeline_engine.py
+│   ├── trade_allocation_engine.py
+│   ├── trade_consumption_engine.py
+│   ├── trade_eligibility_engine.py
+│   └── worst_case_capital_engine.py
+├── __init__.py
+├── mappers
+│   ├── decision_request_mapper.py
+│   ├── __init__.py
+│   ├── __pycache__
+│   └── signal_context_mapper.py
+├── models
+│   ├── account_state.py
+│   ├── account_sync.py
+│   ├── attack_plan.py
+│   ├── audit_log.py
+│   ├── audit_record.py
+│   ├── broker_result.py
+│   ├── capital_protection.py
+│   ├── carry_forward_plan.py
+│   ├── execution_strategy.py
+│   ├── final_decision.py
+│   ├── __init__.py
+│   ├── martingale_plan.py
+│   ├── mission_state.py
+│   ├── opportunity_plan.py
+│   ├── position_plan.py
+│   ├── pre_trade_inspection.py
+│   ├── __pycache__
+│   ├── recovery_allocation.py
+│   ├── recovery_plan.py
+│   ├── recovery_state.py
+│   ├── runtime_signal.py
+│   ├── runtime_statistics.py
+│   ├── session_budget.py
+│   ├── session_forecast.py
+│   ├── session_objective.py
+│   ├── session_plan.py
+│   ├── session_progress.py
+│   ├── session_settlement.py
+│   ├── simulated_broker_result.py
+│   ├── simulated_signal.py
+│   ├── simulation_account.py
+│   ├── simulation_bootstrap.py
+│   ├── simulation_clock.py
+│   ├── simulation_decision.py
+│   ├── simulation_ledger.py
+│   ├── simulation_result.py
+│   ├── simulation_session.py
+│   ├── simulation_state.py
+│   ├── strategy_state.py
+│   ├── stress_test_report.py
+│   ├── timeline_event.py
+│   ├── timeline.py
+│   ├── trade_allocation.py
+│   ├── trade_command.py
+│   ├── trade_consumption.py
+│   ├── trade_cycle.py
+│   ├── trade_eligibility.py
+│   └── worst_case_capital.py
+├── __pycache__
+│   └── __init__.cpython-310.pyc
+├── runtime
+│   ├── __init__.py
+│   ├── __pycache__
+│   └── trading_state.py
+├── services
+│   ├── analytics_gateway.py
+│   ├── cockpit_publisher.py
+│   ├── __init__.py
+│   ├── pipeline.py
+│   ├── production_broker_adapter.py
+│   ├── __pycache__
+│   ├── tos.py
+│   └── trade_command_builder.py
+└── simulation
+    ├── bootstrap.py
+    ├── broker_simulator.py
+    ├── __init__.py
+    ├── ledger_engine.py
+    ├── __pycache__
+    ├── runtime_loop.py
+    ├── runtime_monte_carlo.py
+    ├── runtime.py
+    ├── runtime_state.py
+    ├── signal_generator.py
+    ├── simulated_inspection.py
+    ├── simulation_engine.py
+    ├── simulation_runner.py
+    ├── stress_test_engine.py
+    └── trade_selector.py
+
+19 directories, 115 files
+
+========== MAIN ==========
+from tos.models.account_state import AccountState
+from tos.models.runtime_signal import RuntimeSignal
+from tos.runtime.trading_state import TradingState
+from tos.services.pipeline import Pipeline
+from tos.services.tos import TradingOperatingSystem
+from tos.services.trade_command_builder import TradeCommandBuilder
+from tos.services.cockpit_publisher import CockpitPublisher
+
+
+def main():
+
+    tos = TradingOperatingSystem()
+    publisher = CockpitPublisher()
+
+    try:
+
+        state = TradingState(
+
+            account=AccountState(
+
+                balance=400,
+
+                reserved_capital=100,
+
+                recovery_debt=0,
+
+                session_profit=0,
+
+                daily_profit=0,
+
+            ),
+
+            signal=RuntimeSignal(
+
+                pair="EUR/USD",
+
+                direction="BUY",
+
+                duration_seconds=60,
+
+                entry_time="10:00:00",
+
+                session="MORNING",
+
+                live=False,
+
+            ),
+
+        )
+
+        state = tos.initialize(state)
+
+        state = Pipeline().run(state)
+
+        publisher.publish(state)
+
+        command = TradeCommandBuilder().build(state)
+
+        print("=" * 100)
+        print("TTIP TRADING OPERATING SYSTEM")
+        print("=" * 100)
+        print()
+
+        print("INTELLIGENCE")
+        print("-" * 100)
+        print(f"Probability          : {state.decision_snapshot.final_probability:.2f}%")
+        print(f"Decision Score       : {state.decision_snapshot.decision_score:.2f}")
+        print(f"Recommendation       : {state.decision_snapshot.recommendation}")
+        print(f"Opportunity          : {state.decision_snapshot.opportunity_level}")
+        print(f"Risk                 : {state.decision_snapshot.risk_level}")
+
+        print()
+        print("SESSION")
+        print("-" * 100)
+        print(f"Expected Trades      : {state.session_plan.expected_trades}")
+        print(f"Planned Losses       : {state.session_plan.planned_losses}")
+        print(f"Recovery Budget      : {state.session_plan.recovery_budget:.2f}")
+
+        print()
+        print("CAPITAL")
+        print("-" * 100)
+        print(f"Protected            : {state.capital.protected_balance:.2f}")
+        print(f"Tradable             : {state.capital.tradable_balance:.2f}")
+
+        print()
+        print("ALLOCATION")
+        print("-" * 100)
+        print(f"Allocation Factor    : {state.allocation.allocation_factor:.2f}")
+        print(f"Recovery Factor      : {state.allocation.recovery_factor:.2f}")
+        print(f"Risk %               : {state.allocation.final_risk_percent:.2f}")
+
+        print()
+        print("POSITION")
+        print("-" * 100)
+        print(f"M0                  : {state.position.m0:.2f}")
+        print(f"M1                  : {state.position.m1:.2f}")
+        print(f"M2                  : {state.position.m2:.2f}")
+        print(f"M3                  : {state.position.m3:.2f}")
+        print(f"Exposure            : {state.position.total_exposure:.2f}")
+
+        print()
+        print("COMMAND")
+        print("-" * 100)
+        print(command)
+
+    finally:
+
+        tos.close()
+
+
+if __name__ == "__main__":
+
+    main()
+
+========== TOS SERVICE ==========
+from tos.broker.broker_adapter import BrokerAdapter
+from tos.engines.account_engine import AccountEngine
+from tos.runtime.trading_state import TradingState
+from tos.services.analytics_gateway import AnalyticsGateway
+from tos.services.pipeline import Pipeline
+
+
+class TradingOperatingSystem:
+
+    def __init__(self):
+
+        self.gateway = AnalyticsGateway()
+
+        self.account = AccountEngine()
+
+        self.pipeline = Pipeline()
+
+        self.broker = BrokerAdapter()
+
+    def initialize(
+        self,
+        state: TradingState,
+    ):
+
+        runtime = self.gateway.load_runtime(
+            state.signal,
+        )
+
+        state.analytics_snapshot = runtime.report
+
+        state.decision_snapshot = runtime.decision
+
+        return state
+
+    def available_balance(
+        self,
+        state,
+    ):
+
+        return self.account.available_balance(
+            state
+        )
+
+    def execute(
+        self,
+        command,
+    ):
+
+        return self.broker.execute(
+            command
+        )
+
+    def close(self):
+
+        self.gateway.close()
+
+========== PIPELINE ==========
+from tos.engines.account_engine import AccountEngine
+from tos.engines.capital_protection_engine import CapitalProtectionEngine
+from tos.engines.carry_forward_engine import CarryForwardEngine
+from tos.engines.dynamic_martingale_engine import DynamicMartingaleEngine
+from tos.engines.execution_strategy_engine import ExecutionStrategyEngine
+from tos.engines.multiplier_engine import MultiplierEngine
+from tos.engines.position_engine import PositionEngine
+from tos.engines.recovery_allocation_engine import RecoveryAllocationEngine
+from tos.engines.recovery_debt_engine import RecoveryDebtEngine
+from tos.engines.recovery_plan_engine import RecoveryPlanEngine
+from tos.engines.reserve_engine import ReserveEngine
+from tos.engines.session_budget_engine import SessionBudgetEngine
+from tos.engines.session_planning_engine import SessionPlanningEngine
+from tos.engines.session_progress_engine import SessionProgressEngine
+from tos.engines.strategy_engine import StrategyEngine
+from tos.engines.trade_allocation_engine import TradeAllocationEngine
+from tos.engines.trade_consumption_engine import TradeConsumptionEngine
+from tos.engines.trade_eligibility_engine import TradeEligibilityEngine
+from tos.engines.worst_case_capital_engine import WorstCaseCapitalEngine
+
+
+class Pipeline:
+
+    def __init__(self):
+
+        self.account = AccountEngine()
+        self.reserve = ReserveEngine()
+        self.session = SessionPlanningEngine()
+        self.recovery = RecoveryDebtEngine()
+        self.recovery_plan = RecoveryPlanEngine()
+        self.carry = CarryForwardEngine()
+        self.strategy = StrategyEngine()
+        self.execution = ExecutionStrategyEngine()
+        self.multiplier = MultiplierEngine()
+        self.capital = CapitalProtectionEngine()
+        self.budget = SessionBudgetEngine()
+        self.progress = SessionProgressEngine()
+        self.allocation = TradeAllocationEngine()
+        self.position = PositionEngine()
+        self.martingale = DynamicMartingaleEngine()
+        self.worst_case = WorstCaseCapitalEngine()
+        self.consumption = TradeConsumptionEngine()
+        self.eligibility = TradeEligibilityEngine()
+
+    def run(self, state):
+
+        state = self.account.run(state)
+        state = self.reserve.run(state)
+        state = self.session.run(state)
+        state = self.recovery.run(state)
+        state = self.recovery_plan.run(state)
+        state = self.carry.run(state)
+        state = self.strategy.run(state)
+        state = self.execution.run(state)
+        state = self.multiplier.run(state)
+        state = self.capital.run(state)
+        state = self.budget.run(state)
+        state = self.progress.run(state)
+        state = self.allocation.run(state)
+        state = self.position.run(state)
+        state = self.martingale.run(state)
+        state = self.worst_case.run(state)
+        state = self.consumption.run(state)
+
+        state.eligibility = self.eligibility.run(state)
+
+        return state
+
+========== ANALYTICS GATEWAY ==========
+from tos.bootstrap.analytics import bootstrap
+
+bootstrap()
+
+from analytics.services.analytics_runtime_builder import (
+    AnalyticsRuntimeBuilder,
+)
+from analytics.services.trade_service import TradeService
+
+from tos.mappers.signal_context_mapper import (
+    SignalContextMapper,
+)
+
+
+class AnalyticsGateway:
+
+    def __init__(self):
+
+        self._trade_service = TradeService()
+        self._mapper = SignalContextMapper()
+        self._runtime_builder = AnalyticsRuntimeBuilder()
+
+    def load_runtime(
+        self,
+        signal,
+    ):
+
+        history = self._trade_service.history()
+
+        signal_context = self._mapper.map(
+            signal,
+        )
+
+        return self._runtime_builder.build(
+            history,
+            signal_context,
+        )
+
+    def close(self):
+
+        self._trade_service.close()
+
+========== TRADE COMMAND BUILDER ==========
+from tos.models.trade_command import TradeCommand
+
+
+class TradeCommandBuilder:
+
+    def build(self, state):
+
+        return TradeCommand(
+
+            account_id=1,
+
+            pair=state.signal.pair,
+
+            direction=state.signal.direction,
+
+            duration_seconds=state.signal.duration_seconds,
+
+            entry_time=state.signal.entry_time,
+
+            stake=state.position.m0,
+
+            multiplier=state.strategy.multiplier,
+
+            max_martingale=state.strategy.max_martingale,
+
+            strategy=state.strategy.mode,
+
+        )
+
+========== TRADING STATE ==========
+from dataclasses import dataclass
+from typing import Any
+
+from tos.models.account_state import AccountState
+from tos.models.account_sync import AccountSync
+from tos.models.audit_log import AuditLog
+from tos.models.capital_protection import CapitalProtection
+from tos.models.carry_forward_plan import CarryForwardPlan
+from tos.models.execution_strategy import ExecutionStrategy
+from tos.models.final_decision import FinalDecision
+from tos.models.martingale_plan import MartingalePlan
+from tos.models.opportunity_plan import OpportunityPlan
+from tos.models.position_plan import PositionPlan
+from tos.models.pre_trade_inspection import PreTradeInspection
+from tos.models.recovery_allocation import RecoveryAllocation
+from tos.models.recovery_plan import RecoveryPlan
+from tos.models.recovery_state import RecoveryState
+from tos.models.runtime_signal import RuntimeSignal
+from tos.models.session_budget import SessionBudget
+from tos.models.session_forecast import SessionForecast
+from tos.models.session_objective import SessionObjective
+from tos.models.session_plan import SessionPlan
+from tos.models.session_progress import SessionProgress
+from tos.models.session_settlement import SessionSettlement
+from tos.models.strategy_state import StrategyState
+from tos.models.timeline import Timeline
+from tos.models.trade_allocation import TradeAllocation
+from tos.models.trade_consumption import TradeConsumption
+from tos.models.trade_eligibility import TradeEligibility
+from tos.models.worst_case_capital import WorstCaseCapital
+
+
+@dataclass(slots=True)
+class TradingState:
+
+    account: AccountState
+
+    signal: RuntimeSignal | None = None
+
+    strategy: StrategyState | None = None
+
+    strategy_plan: ExecutionStrategy | None = None
+
+    final_decision: FinalDecision | None = None
+
+    martingale: MartingalePlan | None = None
+
+    worst_case: WorstCaseCapital | None = None
+
+    timeline: Timeline | None = None
+
+    audit: AuditLog | None = None
+
+    session_plan: SessionPlan | None = None
+
+    session_budget: SessionBudget | None = None
+
+    session_forecast: SessionForecast | None = None
+
+    session_objective: SessionObjective | None = None
+
+    session_settlement: SessionSettlement | None = None
+
+    progress: SessionProgress | None = None
+
+    recovery: RecoveryState | None = None
+
+    recovery_plan: RecoveryPlan | None = None
+
+    recovery_allocation: RecoveryAllocation | None = None
+
+    carry_forward: CarryForwardPlan | None = None
+
+    allocation: TradeAllocation | None = None
+
+    trade_consumption: TradeConsumption | None = None
+
+    capital: CapitalProtection | None = None
+
+    inspection: PreTradeInspection | None = None
+
+    account_sync: AccountSync | None = None
+
+    position: PositionPlan | None = None
+
+    eligibility: TradeEligibility | None = None
+
+    analytics_snapshot: Any | None = None
+
+    decision_snapshot: Any | None = None
+
+    available_balance: float = 0.0
+
+    reserved_balance: float = 0.0
+
+========== TRADE COMMAND MODEL ==========
+from dataclasses import dataclass
+
+
+@dataclass(slots=True)
+class TradeCommand:
+
+    account_id: int
+
+    pair: str
+
+    direction: str
+
+    duration_seconds: int
+
+    entry_time: str
+
+    stake: float
+
+    multiplier: float
+
+    max_martingale: int
+
+    strategy: str
+
+========== FINAL DECISION MODEL ==========
+from dataclasses import dataclass
+
+
+@dataclass(slots=True)
+class FinalDecision:
+
+    approved: bool
+
+    score: float
+
+    reason: str
+
+========== IMPORT GRAPH ==========
+tos/services/analytics_gateway.py:class AnalyticsGateway:
+tos/services/tos.py:from tos.services.analytics_gateway import AnalyticsGateway
+tos/services/tos.py:        self.gateway = AnalyticsGateway()
+tos/simulation/runtime_loop.py:from tos.services.trade_command_builder import TradeCommandBuilder
+tos/simulation/runtime_loop.py:            command = TradeCommandBuilder().build(state)
+tos/simulation/simulation_runner.py:    TradeCommandBuilder,
+tos/simulation/simulation_runner.py:            command = TradeCommandBuilder().build(state)
+tos/services/trade_command_builder.py:class TradeCommandBuilder:
+tos/engines/account_engine.py:from tos.runtime.trading_state import TradingState
+tos/engines/account_engine.py:    def run(self, state: TradingState):
+tos/engines/reserve_engine.py:from tos.runtime.trading_state import TradingState
+tos/engines/reserve_engine.py:    def run(self, state: TradingState):
+tos/runtime/trading_state.py:class TradingState:
+tos/simulation/runtime_monte_carlo.py:                TradingState,
+tos/simulation/runtime_monte_carlo.py:            return TradingState(
+tos/simulation/stress_test_engine.py:from tos.runtime.trading_state import TradingState
+tos/simulation/stress_test_engine.py:            state = TradingState(
+tos/services/tos.py:from tos.runtime.trading_state import TradingState
+tos/services/tos.py:        state: TradingState,
+
+======================================================
+FOUNDATION AUDIT COMPLETE
+======================================================

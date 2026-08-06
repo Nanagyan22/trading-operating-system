@@ -1,0 +1,300 @@
+======================================================
+TTIP TOS - NEW ENGINES AUDIT
+======================================================
+
+========== MISSION ENGINE ==========
+from tos.models.mission_state import MissionState
+
+
+class MissionEngine:
+
+    def run(self, state):
+
+        completed = state.progress.trades_completed
+
+        expected = max(
+            1,
+            state.session_plan.expected_trades,
+        )
+
+        progress = round(
+            completed / expected * 100,
+            2,
+        )
+
+        if progress >= 100:
+
+            status = "COMPLETE"
+
+        elif progress >= 75:
+
+            status = "FINAL PHASE"
+
+        elif progress >= 50:
+
+            status = "ACTIVE"
+
+        else:
+
+            status = "STARTING"
+
+        state.mission = MissionState(
+
+            objective=state.session_objective.mission,
+
+            progress=progress,
+
+            expected_completion=100.0,
+
+            status=status,
+
+        )
+
+        return state
+
+========== SESSION OBJECTIVE ENGINE ==========
+from tos.models.session_objective import (
+    SessionObjective,
+)
+
+
+class SessionObjectiveEngine:
+
+    def run(self, state):
+
+        target = state.session_plan.target_profit
+
+        recovery = state.session_plan.recovery_budget
+
+        drawdown = state.session_plan.reserve_required
+
+        mission = "NORMAL"
+
+        if state.account.recovery_debt > 0:
+
+            mission = "RECOVERY"
+
+        elif state.decision_snapshot.decision_score >= 95:
+
+            mission = "ATTACK"
+
+        state.session_objective = SessionObjective(
+
+            target_profit=round(
+                target,
+                2,
+            ),
+
+            maximum_drawdown=round(
+                drawdown,
+                2,
+            ),
+
+            planned_losses=state.session_plan.planned_losses,
+
+            recovery_target=round(
+                recovery,
+                2,
+            ),
+
+            completion_target=100.0,
+
+            mission=mission,
+
+        )
+
+        return state
+
+========== SESSION FORECAST ENGINE ==========
+from tos.models.session_forecast import (
+    SessionForecast,
+)
+
+
+class SessionForecastEngine:
+
+    def run(self, state):
+
+        trades = state.session_plan.expected_trades
+
+        probability = (
+            state.decision_snapshot.final_probability
+        ) / 100.0
+
+        wins = trades * probability
+
+        losses = trades - wins
+
+        avg_profit = state.position.m0 * 0.85
+
+        expected_profit = wins * avg_profit
+
+        expected_drawdown = losses * state.position.m0
+
+        state.session_forecast = SessionForecast(
+
+            expected_trades=trades,
+
+            expected_wins=round(
+                wins,
+                2,
+            ),
+
+            expected_losses=round(
+                losses,
+                2,
+            ),
+
+            expected_profit=round(
+                expected_profit,
+                2,
+            ),
+
+            expected_drawdown=round(
+                expected_drawdown,
+                2,
+            ),
+
+            confidence=round(
+                probability * 100,
+                2,
+            ),
+
+        )
+
+        return state
+
+========== ADAPTIVE POSITION ENGINE ==========
+class AdaptivePositionEngine:
+
+    def run(self, state):
+
+        risk = state.allocation.final_risk_percent
+
+        budget = state.session_budget.remaining_budget
+
+        debt = state.account.recovery_debt
+
+        balance = state.account.balance
+
+        if budget < balance * 0.50:
+
+            risk *= 0.80
+
+        if debt > balance * 0.10:
+
+            risk *= 0.75
+
+        if state.carry_forward.active:
+
+            risk *= 0.80
+
+        state.allocation.final_risk_percent = round(
+            max(0.50, risk),
+            2,
+        )
+
+        return state
+
+========== ADAPTIVE RECOVERY ENGINE ==========
+class AdaptiveRecoveryEngine:
+
+    def run(self, state):
+
+        if not state.recovery.active:
+
+            state.recovery_plan.recover_next_trade = 0.0
+
+            return state
+
+        probability = (
+            state.decision_snapshot.final_probability
+        )
+
+        score = (
+            state.decision_snapshot.decision_score
+        )
+
+        factor = 1.0
+
+        if probability >= 95 and score >= 90:
+
+            factor = 1.50
+
+        elif probability >= 90:
+
+            factor = 1.25
+
+        elif probability >= 80:
+
+            factor = 1.00
+
+        else:
+
+            factor = 0.50
+
+        state.recovery_plan.recover_next_trade = round(
+
+            state.recovery_plan.recover_next_trade
+            * factor,
+
+            2,
+
+        )
+
+        return state
+
+========== MODELS ==========
+from dataclasses import dataclass
+
+
+@dataclass(slots=True)
+class MissionState:
+
+    objective: str
+
+    progress: float
+
+    expected_completion: float
+
+    status: str
+
+from dataclasses import dataclass
+
+
+@dataclass(slots=True)
+class SessionObjective:
+
+    target_profit: float
+
+    maximum_drawdown: float
+
+    planned_losses: int
+
+    recovery_target: float
+
+    completion_target: float
+
+    mission: str
+
+from dataclasses import dataclass
+
+
+@dataclass(slots=True)
+class SessionForecast:
+
+    expected_trades: int
+
+    expected_wins: float
+
+    expected_losses: float
+
+    expected_profit: float
+
+    expected_drawdown: float
+
+    confidence: float
+
+======================================================
+NEW ENGINES AUDIT COMPLETE
+======================================================

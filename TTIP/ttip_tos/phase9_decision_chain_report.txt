@@ -1,0 +1,409 @@
+======================================================
+TTIP TOS - DECISION CHAIN AUDIT
+======================================================
+
+========== TRADE ELIGIBILITY ==========
+from tos.models.trade_eligibility import TradeEligibility
+
+
+class TradeEligibilityEngine:
+
+    def run(self, state):
+
+        required = state.position.total_exposure
+
+        available = state.available_balance
+
+        remaining = round(
+            available - required,
+            2,
+        )
+
+        reserve_ok = remaining >= 0
+
+        if reserve_ok:
+
+            return TradeEligibility(
+
+                eligible=True,
+
+                available_balance=available,
+
+                required_capital=required,
+
+                remaining_balance=remaining,
+
+                reserve_protected=True,
+
+                reason="Capital sufficient for worst-case M3.",
+
+            )
+
+        return TradeEligibility(
+
+            eligible=False,
+
+            available_balance=available,
+
+            required_capital=required,
+
+            remaining_balance=remaining,
+
+            reserve_protected=False,
+
+            reason="Insufficient capital for worst-case exposure.",
+
+        )
+
+========== EXECUTION STRATEGY ==========
+from tos.models.execution_strategy import (
+    ExecutionStrategy,
+)
+
+
+class ExecutionStrategyEngine:
+
+    def run(self, state):
+
+        score = state.decision_snapshot.decision_score
+
+        debt = state.account.recovery_debt
+
+        if debt > 0:
+
+            mode = "RECOVERY"
+
+            attack = 0.80
+
+        elif score >= 95:
+
+            mode = "ATTACK"
+
+            attack = 1.30
+
+        elif score >= 90:
+
+            mode = "NORMAL"
+
+            attack = 1.00
+
+        elif score >= 80:
+
+            mode = "CAUTIOUS"
+
+            attack = 0.75
+
+        else:
+
+            mode = "DEFENSIVE"
+
+            attack = 0.50
+
+        allocation = score / 100.0
+
+        risk = round(
+
+            attack
+
+            *
+
+            allocation
+
+            *
+
+            2.50,
+
+            2,
+
+        )
+
+        state.strategy_plan = ExecutionStrategy(
+
+            mode=mode,
+
+            attack_factor=round(
+                attack,
+                2,
+            ),
+
+            allocation_factor=round(
+                allocation,
+                2,
+            ),
+
+            final_risk_percent=risk,
+
+            explanation="Unified execution strategy.",
+
+        )
+
+        return state
+
+========== STRATEGY ENGINE ==========
+from tos.models.strategy_state import StrategyState
+
+
+class StrategyEngine:
+
+    def run(self, state):
+
+        score = state.decision_snapshot.decision_score
+
+        recommendation = (
+            state.decision_snapshot.recommendation
+        )
+
+        if recommendation == "ATTACK":
+
+            factor = 1.20
+
+        elif recommendation == "TRADE":
+
+            factor = 1.00
+
+        elif recommendation == "TRADE_WITH_CARE":
+
+            factor = 0.75
+
+        elif recommendation == "LIMIT":
+
+            factor = 0.50
+
+        else:
+
+            factor = 0.00
+
+        state.strategy = StrategyState(
+
+            mode=recommendation,
+
+            risk_level=state.decision_snapshot.risk_level,
+
+            position_factor=factor,
+
+            multiplier=2.20,
+
+            max_martingale=3,
+
+        )
+
+        return state
+
+========== SESSION PLANNING ==========
+from tos.models.session_plan import SessionPlan
+
+
+class SessionPlanningEngine:
+
+    def run(self, state):
+
+        balance = state.available_balance
+
+        probability = (
+            state.decision_snapshot.final_probability
+        )
+
+        reserve_percent = 25.0
+
+        if probability >= 95:
+
+            reserve_percent = 20.0
+
+        elif probability >= 90:
+
+            reserve_percent = 25.0
+
+        elif probability >= 80:
+
+            reserve_percent = 30.0
+
+        else:
+
+            reserve_percent = 40.0
+
+        reserve = balance * reserve_percent / 100
+
+        planned_losses = 2
+
+        maximum_losses = 3
+
+        target_profit = balance * 0.05
+
+        recovery_budget = reserve * 0.50
+
+        state.session_plan = SessionPlan(
+
+            expected_trades=12,
+
+            planned_losses=planned_losses,
+
+            maximum_losses=maximum_losses,
+
+            historical_win_rate=probability,
+
+            reserve_required=round(
+                reserve,
+                2,
+            ),
+
+            recovery_budget=round(
+                recovery_budget,
+                2,
+            ),
+
+            target_profit=round(
+                target_profit,
+                2,
+            ),
+
+            worst_case_exposure=round(
+                reserve + recovery_budget,
+                2,
+            ),
+
+        )
+
+        return state
+
+========== SESSION BUDGET ==========
+from tos.models.session_budget import (
+    SessionBudget,
+)
+
+
+class SessionBudgetEngine:
+
+    def run(self, state):
+
+        tradable = state.capital.tradable_balance
+
+        reserve = state.capital.protected_balance
+
+        recovery = state.session_plan.recovery_budget
+
+        attack = max(
+            0.0,
+            tradable - recovery,
+        )
+
+        state.session_budget = SessionBudget(
+
+            total_budget=round(
+                tradable,
+                2,
+            ),
+
+            reserve_budget=round(
+                reserve,
+                2,
+            ),
+
+            recovery_budget=round(
+                recovery,
+                2,
+            ),
+
+            attack_budget=round(
+                attack,
+                2,
+            ),
+
+            remaining_budget=round(
+                tradable,
+                2,
+            ),
+
+        )
+
+        return state
+
+========== RECOVERY PLAN ==========
+from tos.models.recovery_plan import (
+    RecoveryPlan,
+)
+
+
+class RecoveryPlanEngine:
+
+    def run(self, state):
+
+        debt = state.recovery.remaining
+
+        budget = state.session_plan.recovery_budget
+
+        trades = state.session_plan.expected_trades
+
+        remaining = max(
+            1,
+            trades
+            -
+            state.account.session_profit,
+        )
+
+        recover = round(
+
+            debt / remaining,
+
+            2,
+
+        )
+
+        aggressive = recover > budget * 0.25
+
+        state.recovery_plan = RecoveryPlan(
+
+            debt=round(
+                debt,
+                2,
+            ),
+
+            recover_next_trade=recover,
+
+            remaining_budget=round(
+                budget,
+                2,
+            ),
+
+            trades_remaining=remaining,
+
+            aggressive=aggressive,
+
+        )
+
+        return state
+
+========== RESERVE ENGINE ==========
+from tos.runtime.trading_state import TradingState
+
+
+class ReserveEngine:
+
+    def run(self, state: TradingState):
+
+        reserve = max(
+
+            state.account.balance * 0.25,
+
+            state.account.reserved_capital,
+
+        )
+
+        state.reserved_balance = round(
+            reserve,
+            2,
+        )
+
+        state.available_balance = round(
+
+            state.account.balance
+            - reserve,
+
+            2,
+
+        )
+
+        return state
+
+======================================================
+DECISION CHAIN AUDIT COMPLETE
+======================================================

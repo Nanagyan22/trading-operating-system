@@ -1,0 +1,263 @@
+======================================================
+TTIP TOS - TRADE AUTHORIZATION AUDIT
+======================================================
+
+========== TRADE COMMAND BUILDER ==========
+from tos.models.trade_command import TradeCommand
+
+
+class TradeCommandBuilder:
+
+    def build(self, state):
+
+        return TradeCommand(
+
+            account_id=1,
+
+            pair=state.signal.pair,
+
+            direction=state.signal.direction,
+
+            duration_seconds=state.signal.duration_seconds,
+
+            entry_time=state.signal.entry_time,
+
+            stake=state.position.m0,
+
+            multiplier=state.strategy.multiplier,
+
+            max_martingale=state.strategy.max_martingale,
+
+            strategy=state.strategy.mode,
+
+        )
+
+========== FINAL DECISION ENGINE ==========
+from tos.models.final_decision import FinalDecision
+
+
+class FinalDecisionEngine:
+
+    MINIMUM_SCORE = 80.0
+
+    def run(self, state):
+
+        score = state.decision_snapshot.decision_score
+
+        approved = True
+
+        reason = "APPROVED"
+
+        if score < self.MINIMUM_SCORE:
+
+            approved = False
+
+            reason = "Decision score below threshold."
+
+        elif not state.capital.safe_to_trade:
+
+            approved = False
+
+            reason = "Capital protection active."
+
+        elif not state.inspection.approved:
+
+            approved = False
+
+            reason = state.inspection.reason
+
+        elif not state.worst_case.survivable:
+
+            approved = False
+
+            reason = "Worst-case capital failed."
+
+        elif not state.eligibility.eligible:
+
+            approved = False
+
+            reason = state.eligibility.reason
+
+        state.final_decision = FinalDecision(
+
+            approved=approved,
+
+            score=score,
+
+            reason=reason,
+
+        )
+
+        return state
+
+========== TRADE SELECTOR ==========
+from tos.models.simulation_decision import (
+    SimulationDecision,
+)
+
+
+class TradeSelector:
+
+    def decide(
+        self,
+        state,
+    ) -> SimulationDecision:
+
+        if not state.final_decision.approved:
+
+            return SimulationDecision(
+
+                trade=False,
+
+                reason=state.final_decision.reason,
+
+            )
+
+        recommendation = (
+            state.decision_snapshot.recommendation
+        )
+
+        if recommendation == "SKIP":
+
+            return SimulationDecision(
+
+                trade=False,
+
+                reason="Analytics recommended SKIP.",
+
+            )
+
+        if recommendation == "LIMIT":
+
+            return SimulationDecision(
+
+                trade=False,
+
+                reason="Limited opportunity.",
+
+            )
+
+        return SimulationDecision(
+
+            trade=True,
+
+            reason="Trade approved.",
+
+        )
+
+========== SIMULATED INSPECTION ==========
+from tos.models.pre_trade_inspection import (
+    PreTradeInspection,
+)
+
+
+class SimulatedInspectionEngine:
+
+    def run(
+        self,
+        state,
+    ):
+
+        state.inspection = PreTradeInspection(
+
+            broker_balance=state.account.balance,
+
+            payout_percent=85.0,
+
+            asset_available=True,
+
+            market_open=True,
+
+            seconds_to_entry=0,
+
+            approved=True,
+
+            reason="SIMULATION",
+
+        )
+
+        return state
+
+========== BROKER SIMULATOR ==========
+from analytics.simulation.net_outcome_calculator import (
+    NetOutcomeCalculator,
+)
+from analytics.simulation.transition_simulator import (
+    TransitionSimulator,
+)
+
+from tos.models.simulated_broker_result import (
+    SimulatedBrokerResult,
+)
+
+
+class BrokerSimulator:
+
+    def __init__(self):
+
+        self._transition = TransitionSimulator()
+
+        self._calculator = NetOutcomeCalculator()
+
+    def execute(
+
+        self,
+
+        session_probability,
+
+        trade_command,
+
+        payout: float = 0.85,
+
+    ) -> SimulatedBrokerResult:
+
+        level = self._transition.run(
+            session_probability,
+        )
+
+        pnl = self._calculator.calculate(
+
+            base_stake=trade_command.stake,
+
+            multiplier=trade_command.multiplier,
+
+            level=level,
+
+            payout=payout,
+
+        )
+
+        return SimulatedBrokerResult(
+
+            result=(
+                "LOSS"
+                if level == 4
+                else "WIN"
+            ),
+
+            martingale_level=level,
+
+            profit_loss=pnl,
+
+        )
+
+========== BROKER RESULT MODEL ==========
+from dataclasses import dataclass
+
+
+@dataclass(slots=True)
+class BrokerResult:
+
+    trade_id: int
+
+    status: str
+
+    profit_loss: float
+
+    martingale_level: int
+
+    broker_reference: str | None = None
+
+======================================================
+TRADE AUTHORIZATION AUDIT COMPLETE
+======================================================
